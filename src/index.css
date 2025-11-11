@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/* Add global tokens to support dark mode later */
+:root {
+  --bg: #ffffff;
+  --text: #0f172a;
+}
