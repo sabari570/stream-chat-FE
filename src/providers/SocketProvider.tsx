@@ -5,10 +5,13 @@ import { createSocketConnection } from "../services/socketService";
 interface SocketContextType {
   presenceSocket: WebSocket | null;
   chatSocket: WebSocket | null;
+  conversationSocket: WebSocket | null;
   connectPresenceSocket: (url: string, token?: string) => void;
   connectChatSocket: (url: string, token?: string) => void;
+  connectConversationSocket: (url: string, token?: string) => void;
   disconnectPresenceSocket: () => void;
   disconnectChatSocket: () => void;
+  disconnectConversationSocket: () => void;
   disconnectAll: () => void;
 }
 
@@ -17,14 +20,17 @@ const SocketContext = createContext<SocketContextType | undefined>(undefined);
 export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [presenceSocket, setPresenceSocket] = useState<WebSocket | null>(null);
   const [chatSocket, setChatSocket] = useState<WebSocket | null>(null);
+  const [conversationSocket, setConversationSocket] = useState<WebSocket | null>(null);
 
   // Refs to track reconnect state
   const presenceReconnectRef = useRef<number | null>(null);
   const chatReconnectRef = useRef<number | null>(null);
+  const conversationReconnectRef = useRef<number | null>(null);
+
 
   // Utility: reconnect with exponential backoff
   const scheduleReconnect = (
-    type: "presence" | "chat",
+    type: "presence" | "chat" | "conversations",
     url: string,
     token?: string,
     attempt = 1
@@ -34,11 +40,13 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     const reconnectTimer = window.setTimeout(() => {
       if (type === "presence") connectPresenceSocket(url, token, attempt + 1);
-      else connectChatSocket(url, token, attempt + 1);
+      else if (type === "chat") connectChatSocket(url, token, attempt + 1);
+      else connectConversationSocket(url, token, attempt + 1);
     }, delay);
 
     if (type === "presence") presenceReconnectRef.current = reconnectTimer;
-    else chatReconnectRef.current = reconnectTimer;
+    else if (type === "chat") chatReconnectRef.current = reconnectTimer;
+    else conversationReconnectRef.current = reconnectTimer;
   };
 
   const connectPresenceSocket = useCallback(
@@ -101,6 +109,36 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [chatSocket]
   );
 
+  const connectConversationSocket = useCallback(
+    (url: string, token?: string, attempt = 1) => {
+      conversationSocket?.close();
+      const socket = createSocketConnection({
+        url,
+        token,
+        onOpen: () => {
+          console.log("✅ Conversation socket connected!");
+          if (conversationReconnectRef.current) {
+            clearTimeout(conversationReconnectRef.current);
+            conversationReconnectRef.current = null;
+          }
+        },
+        onClose: () => {
+          console.log("⚠️ Conversation socket closed!");
+          if (conversationSocket !== null)
+            scheduleReconnect("conversations", url, token, attempt);
+        },
+        onError: () => {
+          console.error("❌ Conversation socket error!");
+          if (conversationSocket !== null)
+            scheduleReconnect("conversations", url, token, attempt);
+        }
+      });
+
+      setConversationSocket(socket);
+    },
+    [conversationSocket]
+  );
+
   const disconnectPresenceSocket = useCallback(() => {
     if (presenceReconnectRef.current) clearTimeout(presenceReconnectRef.current);
     presenceReconnectRef.current = null;
@@ -115,16 +153,27 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setChatSocket(null);
   }, [chatSocket]);
 
+  const disconnectConversationSocket = useCallback(() => {
+    if (conversationReconnectRef.current)
+      clearTimeout(conversationReconnectRef.current);
+
+    conversationReconnectRef.current = null;
+    conversationSocket?.close();
+    setConversationSocket(null);
+  }, [conversationSocket]);
+
   const disconnectAll = useCallback(() => {
     disconnectPresenceSocket();
     disconnectChatSocket();
-  }, [disconnectPresenceSocket, disconnectChatSocket]);
+    disconnectConversationSocket();
+  }, [disconnectPresenceSocket, disconnectChatSocket, disconnectConversationSocket]);
 
   // Cleanup when provider unmounts
   useEffect(() => {
     const storedUserData = localStorage.getItem("user");
     if (storedUserData) {
       connectPresenceSocket("presence/");
+      connectConversationSocket("conversations/");
     }
     return () => {
       disconnectAll();
@@ -136,10 +185,13 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       value={{
         presenceSocket,
         chatSocket,
+        conversationSocket,
         connectPresenceSocket,
         connectChatSocket,
+        connectConversationSocket,
         disconnectPresenceSocket,
         disconnectChatSocket,
+        disconnectConversationSocket,
         disconnectAll,
       }}
     >

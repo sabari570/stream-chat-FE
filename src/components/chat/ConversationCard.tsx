@@ -39,7 +39,7 @@ const ConversationCard: React.FC<Props> = ({ conversation }) => {
 
                 <div>
                     <h3 className="font-medium text-left text-gray-800">{other_participant.username}</h3>
-                    <p className="text-left text-sm text-gray-500 truncate w-48">
+                    <p className={`text-left text-sm text-gray-500 truncate w-48 ${unread_count > 0 ? 'font-semibold text-black' : 'text-gray-500'}`}>
                         {last_message || "No messages yet"}
                     </p>
                 </div>
@@ -48,7 +48,7 @@ const ConversationCard: React.FC<Props> = ({ conversation }) => {
             <div className="text-right">
                 <p className="text-xs text-gray-400">{lastSeen}</p>
                 {unread_count > 0 && (
-                    <span className="mt-1 inline-block px-2 py-1 text-xs bg-primary text-white rounded-full">
+                    <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-2 text-xs font-semibold bg-blue-600 text-white rounded-full shadow-sm">
                         {unread_count}
                     </span>
                 )}

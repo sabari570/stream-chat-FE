@@ -28,7 +28,7 @@ const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const [loading, setIsLoading] = React.useState<boolean>(false);
   const [serverMessage, setServerMessage] = React.useState<string | null>(null);
-  const { connectPresenceSocket } = useSocketContext();
+  const { connectPresenceSocket, connectConversationSocket } = useSocketContext();
 
   const loginMutation = useLoginMutation({
     onMutate: () => {
@@ -40,7 +40,9 @@ const LoginPage: React.FC = () => {
       setAuth({ isAuthenticated: true, isLoading: false, error: null, token: null });
       setIsLoading(false);
       connectPresenceSocket("presence/");
+      connectConversationSocket("conversations/");
       console.log("✅ Presence socket connected after login");
+      console.log("✅ Conversation socket connected after login");
       navigate("/dashboard");
     },
     onError: (error) => {
