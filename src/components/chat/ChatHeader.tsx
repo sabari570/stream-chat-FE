@@ -1,5 +1,5 @@
 // src/components/chat/ChatHeader.tsx
-import React, { useEffect, useMemo } from "react";
+import React, { useMemo } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { useRecoilValue } from "recoil";
 import { presenceAtom } from "../../recoil/atoms/presenceAtom";
