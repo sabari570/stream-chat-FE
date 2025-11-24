@@ -1,23 +1,62 @@
 // src/components/chat/MessageInput.tsx
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Send } from "lucide-react";
 import TextField from "../common/TextField";
+import { useTypingIndicator } from "../../hooks/useTypingIndicator";
 
 interface MessageInputProps {
+    conversationId: number;
     onSendMessage: (message: string) => void;
+    sendTypingEvent: (isTyping: boolean) => void;
     disabled?: boolean;
+    isConnected?: boolean;
 }
 
-const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage, disabled }) => {
+const MessageInput: React.FC<MessageInputProps> = ({
+    conversationId,
+    onSendMessage,
+    sendTypingEvent,
+    disabled,
+    isConnected = true
+}) => {
     const [message, setMessage] = useState("");
+
+    const { handleTypingStart, handleTypingStop } = useTypingIndicator({
+        conversationId,
+        sendTypingEvent,
+        enabled: isConnected && !disabled
+    })
 
     const handleSend = (e: React.FormEvent) => {
         e.preventDefault();
         const trimmed = message.trim();
         if (!trimmed) return;
+
+        // Stop typing indicator immediately when sending
+        handleTypingStop();
         onSendMessage(trimmed);
         setMessage("");
     };
+
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const value = e.target.value;
+        setMessage(value);
+
+        // Trigger typing indicator only if there's actual content
+        if (value.length > 0) {
+            handleTypingStart();
+        } else {
+            // Stop typing if input is cleared
+            handleTypingStop();
+        }
+    };
+
+    // Stop typing on unmount (handled by useTypingIndicator)
+    useEffect(() => {
+        return () => {
+            handleTypingStop();
+        };
+    }, [handleTypingStop]);
 
     return (
         <form
@@ -30,8 +69,8 @@ const MessageInput: React.FC<MessageInputProps> = ({ onSendMessage, disabled }) 
                     name="message"
                     placeholder="Type a message..."
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    disabled={disabled}
+                    onChange={handleInputChange}
+                    disabled={disabled || !isConnected}
                     icon={<Send className="text-gray-400 w-4 h-4" />}
                 // you can also add helperText or error props if needed
                 />

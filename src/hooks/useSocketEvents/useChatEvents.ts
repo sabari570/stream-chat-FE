@@ -3,11 +3,13 @@ import { useSocketContext } from "../../providers/SocketProvider";
 import { useSetRecoilState } from "recoil";
 import { messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import { useMutation } from "@tanstack/react-query";
+import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
 
 export const useChatSocket = (conversationId: number) => {
     const { chatSocket, connectChatSocket, disconnectChatSocket } = useSocketContext();
     const socketRef = useRef<WebSocket | null>(chatSocket);
     const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
+    const setTypingUsers = useSetRecoilState(typingUsersAtomFamily(conversationId));
 
     const sendMessageMutation = useMutation({
         mutationFn: async (payload: any) => {
@@ -23,6 +25,38 @@ export const useChatSocket = (conversationId: number) => {
             disconnectChatSocket();
         };
     }, [conversationId]);
+
+    // Handle typing indication updates
+    const handleTypingEvent = (payload: {
+        user_id: number;
+        username: string;
+        is_typing: boolean;
+        timestamp: string;
+    }) => {
+        setTypingUsers((prev) => {
+            if (payload.is_typing) {
+                const exists = prev.some(u => u.user_id === payload.user_id);
+                if (exists) {
+                    // Update timestamp if already exists
+                    return prev.map(u =>
+                        u.user_id === payload.user_id
+                            ? { ...u, timestamp: payload.timestamp }
+                            : u
+                    );
+                }
+
+                // Add new typing user
+                return [...prev, {
+                    user_id: payload.user_id,
+                    username: payload.username,
+                    timestamp: payload.timestamp
+                }];
+            } else {
+                // Remove user from typing list
+                return prev.filter(u => u.user_id !== payload.user_id);
+            }
+        })
+    }
 
     // Handling incoming events
     useEffect(() => {
@@ -74,7 +108,8 @@ export const useChatSocket = (conversationId: number) => {
 
                     case "typing":
                         // optional: store typing user state somewhere (maybe recoil atom)
-                        console.log("Typing indicator:", payload);
+                        console.log("Initial typing status:", payload);
+                        handleTypingEvent(payload);
                         break;
 
                     case "bulk_delivered":
@@ -101,7 +136,7 @@ export const useChatSocket = (conversationId: number) => {
         return () => {
             chatSocket.onmessage = null;
         };
-    }, [chatSocket]);
+    }, [chatSocket, setMessages, setTypingUsers]);
 
     const sendMessage = (content: string) => {
         const temp_id = `temp-${Date.now()}`;
@@ -114,5 +149,26 @@ export const useChatSocket = (conversationId: number) => {
         sendMessageMutation.mutate(messagePayload);
     };
 
-    return { sendMessage };
+    const sendTypingEvent = (isTyping: boolean) => {
+        if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
+            console.warn("WebSocket not connected, cannot send typing event");
+            return;
+        }
+
+        const payload = {
+            type: isTyping ? "typing_start" : "typing_stop",
+        };
+
+        try {
+            socketRef.current.send(JSON.stringify(payload));
+        } catch (error) {
+            console.error("Failed to send typing event:", error);
+        }
+    }
+
+    return {
+        sendMessage,
+        sendTypingEvent,
+        isConnected: chatSocket?.readyState === WebSocket.OPEN
+    };
 };

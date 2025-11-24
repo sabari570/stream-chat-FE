@@ -32,7 +32,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn }) => {
 
     return (
         <div>
-            <p className="whitespace-pre-wrap wrap-break-word leading-relaxed">{message.content}</p>
+            <p className="whitespace-pre-wrap wrap-break-word text-left leading-relaxed">{message.content}</p>
 
             <div
                 className={`flex items-center justify-end mt-1 space-x-1 text-[10px] ${isOwn ? "text-blue-100" : "text-gray-400"

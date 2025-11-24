@@ -16,7 +16,7 @@ const ChatRoomPage: React.FC = () => {
     const participant = location.state?.participant;
     const currentUser = useRecoilValue(userAtom);
     const { data, isLoading } = useMessages(conversationId);
-    const { sendMessage } = useChatSocket(conversationId);
+    const { sendMessage, sendTypingEvent, isConnected } = useChatSocket(conversationId);
 
     const handleSendMessage = (message: string) => {
         if (message.trim()) sendMessage(message);
@@ -38,12 +38,18 @@ const ChatRoomPage: React.FC = () => {
                         username={otherParticipant?.username}
                         isOnline={otherParticipant?.is_online}
                         lastSeen={otherParticipant?.last_seen}
+                        conversationId={conversationId}
                     />
                     <MessageList
                         conversationId={conversationId}
                         currentUserId={currentUser?.id}
                     />
-                    <MessageInput onSendMessage={handleSendMessage} />
+                    <MessageInput
+                        conversationId={conversationId}
+                        onSendMessage={handleSendMessage}
+                        sendTypingEvent={sendTypingEvent}
+                        isConnected={isConnected}
+                    />
                 </>
             )}
         </div>

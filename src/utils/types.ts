@@ -105,3 +105,12 @@ export interface MessagesResponse {
   conversation_id: number;
   pagination: Pagination;
 }
+
+// ########################
+//   USER TYPING TYPES
+// ########################
+export interface TypingUser{
+  user_id: number;
+  username: string;
+  timestamp: string;
+}

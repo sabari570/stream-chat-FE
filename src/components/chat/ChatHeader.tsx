@@ -1,19 +1,27 @@
 // src/components/chat/ChatHeader.tsx
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { useRecoilValue } from "recoil";
 import { presenceAtom } from "../../recoil/atoms/presenceAtom";
+import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
+import { TypingDots } from "../common/TypingDots";
 
 interface Props {
     userId: number;
     username: string;
     isOnline: boolean;
-    lastSeen?: string; // ISO string like "2025-11-04T06:57:12.856251Z"
+    lastSeen?: string;
+    conversationId: number;
 }
 
-const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen }) => {
+const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen, conversationId }) => {
     const presence = useRecoilValue(presenceAtom);
+    const typingUsers = useRecoilValue(typingUsersAtomFamily(conversationId));
     const livePresence = presence[userId];
+
+    // Check if this specific user is typing
+    const isUserTyping = useMemo(() => typingUsers.some((user) => user.user_id === userId),
+        [typingUsers, userId]);
 
     const currentlyOnline = livePresence?.is_online ?? isOnline;
     const currentLastSeen = livePresence?.timestamp ?? lastSeen;
@@ -33,6 +41,31 @@ const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen }) =
         }
     };
 
+    const getStatusDisplay = () => {
+        // Priority: Typing > Online > Last Seen
+        if (isUserTyping) {
+            return (
+                <div className="flex items-center gap-1.5 animate-fade-in">
+                    <span className="text-blue-600 font-medium">typing</span>
+                    <TypingDots />
+                </div>
+            );
+        }
+
+        if (currentlyOnline) {
+            return <div className="flex items-center gap-1 text-sm text-gray-500">
+                <span>Online</span>
+            </div>;
+        }
+
+        return (
+            <div className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 bg-gray-400 rounded-full"></span>
+                <span>{getLastSeenText()}</span>
+            </div>
+        );
+    };
+
     return (
         <div className="flex items-center gap-3 p-4 border-b bg-white sticky top-0 z-10">
             {/* Avatar */}
@@ -46,19 +79,12 @@ const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen }) =
             </div>
 
             {/* User Info */}
-            <div className="flex flex-col">
-                <h3 className="text-left font-medium text-gray-800">{username}</h3>
-                <div className="flex items-center gap-1 text-sm text-gray-500">
-                    {currentlyOnline ? (
-                        <>
-                            <span>Online</span>
-                        </>
-                    ) : (
-                        <>
-                            <span className="inline-block h-2 w-2 bg-gray-400 rounded-full"></span>
-                            <span>{getLastSeenText()}</span>
-                        </>
-                    )}
+            <div className="flex flex-col min-w-0 flex-1">
+                <h3 className="text-left font-semibold text-gray-900 truncate">
+                    {username}
+                </h3>
+                <div className="flex items-center text-sm text-gray-600">
+                    {getStatusDisplay()}
                 </div>
             </div>
         </div>
