@@ -89,6 +89,7 @@ export interface Message {
   file_size?: number | null;
   reply_to?: Message | null;
   temp_id?: string;
+  deleted?: boolean;
 }
 
 export interface Pagination {

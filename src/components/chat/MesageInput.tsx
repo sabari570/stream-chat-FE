@@ -1,8 +1,9 @@
 // src/components/chat/MessageInput.tsx
 import React, { useEffect, useState } from "react";
-import { Send } from "lucide-react";
+import { Check, Send, X } from "lucide-react";
 import TextField from "../common/TextField";
 import { useTypingIndicator } from "../../hooks/useTypingIndicator";
+import type { Message } from "../../utils/types";
 
 interface MessageInputProps {
     conversationId: number;
@@ -10,6 +11,9 @@ interface MessageInputProps {
     sendTypingEvent: (isTyping: boolean) => void;
     disabled?: boolean;
     isConnected?: boolean;
+    editingMessage?: Message | null;
+    onConfirmEdit?: (id: number, updatedText: string) => void;
+    onCancelEdit?: () => void;
 }
 
 const MessageInput: React.FC<MessageInputProps> = ({
@@ -17,7 +21,10 @@ const MessageInput: React.FC<MessageInputProps> = ({
     onSendMessage,
     sendTypingEvent,
     disabled,
-    isConnected = true
+    isConnected = true,
+    editingMessage = null,
+    onConfirmEdit,
+    onCancelEdit,
 }) => {
     const [message, setMessage] = useState("");
 
@@ -25,7 +32,14 @@ const MessageInput: React.FC<MessageInputProps> = ({
         conversationId,
         sendTypingEvent,
         enabled: isConnected && !disabled
-    })
+    });
+
+    // Prefill & update input when entering edit mode
+    useEffect(() => {
+        if (editingMessage) {
+            setMessage(editingMessage.content);
+        }
+    }, [editingMessage]);
 
     const handleSend = (e: React.FormEvent) => {
         e.preventDefault();
@@ -34,6 +48,15 @@ const MessageInput: React.FC<MessageInputProps> = ({
 
         // Stop typing indicator immediately when sending
         handleTypingStop();
+
+        // If editing => call edit callback instead of sending
+        if (editingMessage && onConfirmEdit) {
+            onConfirmEdit(editingMessage.id, trimmed);
+            setMessage("");
+            return;
+        }
+
+        // Normal send
         onSendMessage(trimmed);
         setMessage("");
     };
@@ -58,6 +81,8 @@ const MessageInput: React.FC<MessageInputProps> = ({
         };
     }, [handleTypingStop]);
 
+    const isEditingMode = Boolean(editingMessage);
+
     return (
         <form
             onSubmit={handleSend}
@@ -76,13 +101,38 @@ const MessageInput: React.FC<MessageInputProps> = ({
                 />
             </div>
 
-            <button
-                type="submit"
-                disabled={!message.trim() || disabled}
-                className="bg-blue-500 text-white rounded-full p-2 hover:bg-blue-600 disabled:opacity-50"
-            >
-                <Send size={20} />
-            </button>
+            {isEditingMode ? (
+                <>
+                    {/* Cancel edit */}
+                    <button
+                        type="button"
+                        className="bg-gray-300 text-black rounded-full p-2 hover:bg-gray-400"
+                        onClick={() => {
+                            onCancelEdit?.();
+                            setMessage("");
+                        }}
+                    >
+                        <X size={20} />
+                    </button>
+
+                    {/* Confirm edit */}
+                    <button
+                        type="submit"
+                        disabled={!message.trim()}
+                        className="bg-green-600 text-white rounded-full p-2 hover:bg-green-700 disabled:opacity-50"
+                    >
+                        <Check size={20} />
+                    </button>
+                </>
+            ) : (
+                <button
+                    type="submit"
+                    disabled={!message.trim() || disabled}
+                    className="bg-blue-500 text-white rounded-full p-2 hover:bg-blue-600 disabled:opacity-50"
+                >
+                    <Send size={20} />
+                </button>
+            )}
         </form>
     );
 };

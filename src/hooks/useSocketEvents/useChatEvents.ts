@@ -122,6 +122,33 @@ export const useChatSocket = (conversationId: number) => {
                         );
                         break;
 
+                    case "message_edited":
+                        console.log("Message edited: ", payload);
+                        setMessages((prev) =>
+                            prev.map((m) => (m.id === payload.id ? payload : m))
+                        );
+                        break;
+
+                    case "messages_deleted":
+                        console.log("Messages deleted: ", payload);
+                        const ids = Array.isArray(payload.message_ids) ? payload.message_ids : [];
+
+                        if (ids.length === 0) return;
+
+                        setMessages((prev) =>
+                            prev.map((m) =>
+                                ids.includes(m.id)
+                                    ? {
+                                        ...m,
+                                        content: "This message was deleted",
+                                        deleted: true,
+                                    }
+                                    : m
+                            )
+                        );
+
+                        break;
+
                     default:
                         console.warn("Unknown event type:", type);
                 }

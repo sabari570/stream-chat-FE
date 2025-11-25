@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useRef } from "react";
-import { useRecoilValue } from "recoil";
-import { messageAtomFamily } from "../../recoil/atoms/messagesAtom";
+import { useRecoilValue, useSetRecoilState } from "recoil";
+import { editingMessageAtom, messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import type { Message } from "../../utils/types";
 import MessageCard from "./MessageCard";
 import { useSocketContext } from "../../providers/SocketProvider";
+import { useMessageActions } from "../../hooks/useMessageActions";
 
 interface Props {
     conversationId: number;
@@ -15,6 +16,9 @@ const MessageList: React.FC<Props> = ({ conversationId, currentUserId }) => {
     const endOfMessagesRef = useRef<HTMLDivElement | null>(null);
     const prevMessageCount = useRef<number>(0);
     const { chatSocket } = useSocketContext();
+
+    const { deleteMessages } = useMessageActions(conversationId);
+    const setEditing = useSetRecoilState(editingMessageAtom);
 
     // ✅ Scroll to bottom on initial load
     useEffect(() => {
@@ -60,14 +64,14 @@ const MessageList: React.FC<Props> = ({ conversationId, currentUserId }) => {
     }, [chatSocket, messages, currentUserId]);
 
     // What does this useEffect do:
-        // Every time messages change:
-        // Disconnect old observer (to avoid duplicates).
-        // Create a new observer watching all message elements.
-        // When any message becomes 60% visible,
-        // → handleVisibility() runs,
-        // → finds visible delivered messages,
-        // → sends a mark_read event via WebSocket to backend.
-        // Cleanup observer on unmount.
+    // Every time messages change:
+    // Disconnect old observer (to avoid duplicates).
+    // Create a new observer watching all message elements.
+    // When any message becomes 60% visible,
+    // → handleVisibility() runs,
+    // → finds visible delivered messages,
+    // → sends a mark_read event via WebSocket to backend.
+    // Cleanup observer on unmount.
     useEffect(() => {
         if (!chatSocket || !messages.length) return;
 
@@ -113,7 +117,10 @@ const MessageList: React.FC<Props> = ({ conversationId, currentUserId }) => {
                         >
                             <MessageCard
                                 message={msg}
-                                isOwn={isOwn} />
+                                isOwn={isOwn}
+                                onEdit={(m) => setEditing(m)}
+                                onDelete={(id) => deleteMessages(id)}
+                            />
                         </div>
                     );
                 })}

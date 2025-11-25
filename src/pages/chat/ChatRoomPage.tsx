@@ -4,10 +4,12 @@ import { Loader2 } from "lucide-react";
 import ChatHeader from "../../components/chat/ChatHeader";
 import MessageList from "../../components/chat/MessageList";
 import { useMessages } from "../../hooks/useMessages";
-import { useRecoilValue } from "recoil";
+import { useRecoilValue, useSetRecoilState } from "recoil";
 import { userAtom } from "../../recoil/atoms/userAtom";
 import MessageInput from "../../components/chat/MesageInput";
 import { useChatSocket } from "../../hooks/useSocketEvents/useChatEvents";
+import { editingMessageAtom, messageAtomFamily } from "../../recoil/atoms/messagesAtom";
+import { useMessageActions } from "../../hooks/useMessageActions";
 
 const ChatRoomPage: React.FC = () => {
     const { conversation_id } = useParams<{ conversation_id: string }>();
@@ -17,9 +19,28 @@ const ChatRoomPage: React.FC = () => {
     const currentUser = useRecoilValue(userAtom);
     const { data, isLoading } = useMessages(conversationId);
     const { sendMessage, sendTypingEvent, isConnected } = useChatSocket(conversationId);
+    const editingMessage = useRecoilValue(editingMessageAtom);
+    const setEditingMessage = useSetRecoilState(editingMessageAtom);
+    const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
+    const { editMessage } = useMessageActions(conversationId)
+
 
     const handleSendMessage = (message: string) => {
         if (message.trim()) sendMessage(message);
+    };
+
+    const handleConfirmEdit = (id: number, updatedText: string) => {
+        editMessage(id, updatedText);
+
+        setMessages(prev =>
+            prev.map(m => (m.id === id ? { ...m, content: updatedText, updated_at: new Date().toISOString()} : m))
+        );
+
+        setEditingMessage(null);
+    };
+
+    const handleCancelEdit = () => {
+        setEditingMessage(null);
     };
 
     const messages = data?.messages || [];
@@ -49,6 +70,9 @@ const ChatRoomPage: React.FC = () => {
                         onSendMessage={handleSendMessage}
                         sendTypingEvent={sendTypingEvent}
                         isConnected={isConnected}
+                        editingMessage={editingMessage}
+                        onConfirmEdit={handleConfirmEdit}
+                        onCancelEdit={handleCancelEdit}
                     />
                 </>
             )}
