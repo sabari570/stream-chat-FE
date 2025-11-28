@@ -48,7 +48,7 @@ const ChatRoomPage: React.FC = () => {
 
     return (
         <div className="flex flex-col h-[calc(100vh-100px)]">
-            {isLoading || !data ? (
+            {isLoading || !data || !isConnected ? (
                 <div className="flex items-center justify-center h-full">
                     <Loader2 className="animate-spin text-gray-500" size={32} />
                 </div>

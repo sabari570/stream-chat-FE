@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSocketContext } from "../../providers/SocketProvider";
 import { useSetRecoilState } from "recoil";
 import { messageAtomFamily } from "../../recoil/atoms/messagesAtom";
@@ -8,8 +8,14 @@ import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
 export const useChatSocket = (conversationId: number) => {
     const { chatSocket, connectChatSocket, disconnectChatSocket } = useSocketContext();
     const socketRef = useRef<WebSocket | null>(chatSocket);
+    const [isConnected, setIsConnected] = useState(false);
     const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
     const setTypingUsers = useSetRecoilState(typingUsersAtomFamily(conversationId));
+
+    useEffect(() => {
+        socketRef.current = chatSocket;
+        setIsConnected(chatSocket?.readyState === WebSocket.OPEN);
+    }, [chatSocket]);
 
     const sendMessageMutation = useMutation({
         mutationFn: async (payload: any) => {
@@ -58,28 +64,33 @@ export const useChatSocket = (conversationId: number) => {
         })
     }
 
-    // Handling incoming events
+    // --- Event listeners ---
+    // Handles incoming messages and connection status
     useEffect(() => {
         if (!chatSocket) return;
-        socketRef.current = chatSocket;
 
-        chatSocket.onmessage = (event) => {
+        const handleOpen = () => {
+            setIsConnected(true);
+        };
+
+        const handleClose = () => {
+            setIsConnected(false);
+        };
+
+        const handleMessage = (event: MessageEvent) => {
             try {
                 const data = JSON.parse(event.data);
                 const { type, data: payload } = data;
 
                 switch (type) {
                     case "message":
-                        // new incoming message
-                        console.log("New incoming message: ", payload);
                         setMessages((prev) => {
-                            // Avoid duplicates
                             if (prev.some((m) => m.id === payload.id)) return prev;
                             return [...prev, payload];
                         });
                         break;
+
                     case "message_sent":
-                        console.log("Marking message as sent: ", payload);
                         setMessages((prev) =>
                             prev.map((msg) =>
                                 msg.temp_id === payload.temp_id
@@ -88,10 +99,13 @@ export const useChatSocket = (conversationId: number) => {
                             )
                         );
                         break;
+
                     case "delivered":
                         setMessages((prev) =>
                             prev.map((msg) =>
-                                msg.id === payload.message_id ? { ...msg, status: "DELIVERED" } : msg
+                                msg.id === payload.message_id
+                                    ? { ...msg, status: "DELIVERED" }
+                                    : msg
                             )
                         );
                         break;
@@ -107,8 +121,6 @@ export const useChatSocket = (conversationId: number) => {
                         break;
 
                     case "typing":
-                        // optional: store typing user state somewhere (maybe recoil atom)
-                        console.log("Initial typing status:", payload);
                         handleTypingEvent(payload);
                         break;
 
@@ -123,18 +135,14 @@ export const useChatSocket = (conversationId: number) => {
                         break;
 
                     case "message_edited":
-                        console.log("Message edited: ", payload);
                         setMessages((prev) =>
                             prev.map((m) => (m.id === payload.id ? payload : m))
                         );
                         break;
 
                     case "messages_deleted":
-                        console.log("Messages deleted: ", payload);
                         const ids = Array.isArray(payload.message_ids) ? payload.message_ids : [];
-
                         if (ids.length === 0) return;
-
                         setMessages((prev) =>
                             prev.map((m) =>
                                 ids.includes(m.id)
@@ -146,7 +154,6 @@ export const useChatSocket = (conversationId: number) => {
                                     : m
                             )
                         );
-
                         break;
 
                     default:
@@ -157,11 +164,21 @@ export const useChatSocket = (conversationId: number) => {
             }
         };
 
-        chatSocket.onerror = (e) => console.error("Chat socket error:", e);
-        chatSocket.onclose = () => console.warn("Chat socket closed");
+        // Add event listeners
+        chatSocket.addEventListener('open', handleOpen);
+        chatSocket.addEventListener('close', handleClose);
+        chatSocket.addEventListener('message', handleMessage);
+        chatSocket.addEventListener('error', (e) => console.error("Chat socket error:", e));
+
+        // Check initial state
+        if (chatSocket.readyState === WebSocket.OPEN) {
+            setIsConnected(true);
+        }
 
         return () => {
-            chatSocket.onmessage = null;
+            chatSocket.removeEventListener('open', handleOpen);
+            chatSocket.removeEventListener('close', handleClose);
+            chatSocket.removeEventListener('message', handleMessage);
         };
     }, [chatSocket, setMessages, setTypingUsers]);
 
@@ -196,6 +213,6 @@ export const useChatSocket = (conversationId: number) => {
     return {
         sendMessage,
         sendTypingEvent,
-        isConnected: chatSocket?.readyState === WebSocket.OPEN
+        isConnected,
     };
 };

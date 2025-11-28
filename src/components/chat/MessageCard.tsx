@@ -45,7 +45,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
                         This message was deleted
                     </p>
                 ) : (
-                    <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
+                    <p className="whitespace-pre-wrap leading-relaxed text-left">{message.content}</p>
                 )}
 
                 {/* Animated hover icons (hidden if deleted) */}
