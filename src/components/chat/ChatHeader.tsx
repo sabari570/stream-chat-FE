@@ -1,5 +1,5 @@
 // src/components/chat/ChatHeader.tsx
-import React, { useMemo } from "react";
+import React, { memo, useMemo } from "react";
 import { format, isToday, isYesterday } from "date-fns";
 import { useRecoilValue } from "recoil";
 import { presenceAtom } from "../../recoil/atoms/presenceAtom";
@@ -91,4 +91,4 @@ const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen, con
     );
 };
 
-export default ChatHeader;
+export default memo(ChatHeader);

@@ -1,15 +1,15 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import ChatHeader from "../../components/chat/ChatHeader";
 import MessageList from "../../components/chat/MessageList";
-import { useMessages } from "../../hooks/useMessages";
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import { userAtom } from "../../recoil/atoms/userAtom";
 import MessageInput from "../../components/chat/MesageInput";
 import { useChatSocket } from "../../hooks/useSocketEvents/useChatEvents";
 import { editingMessageAtom, messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import { useMessageActions } from "../../hooks/useMessageActions";
+import { useInfiniteMessages } from "../../hooks/useMessages";
 
 const ChatRoomPage: React.FC = () => {
     const { conversation_id } = useParams<{ conversation_id: string }>();
@@ -17,13 +17,28 @@ const ChatRoomPage: React.FC = () => {
     const location = useLocation();
     const participant = location.state?.participant;
     const currentUser = useRecoilValue(userAtom);
-    const { data, isLoading } = useMessages(conversationId);
+    const {
+        data,
+        isLoading,
+        hasOlderMessages,
+        isFetchingNextPage,
+        fetchNextPage,
+        queryClient,
+    } = useInfiniteMessages(conversationId);
     const { sendMessage, sendTypingEvent, isConnected } = useChatSocket(conversationId);
     const editingMessage = useRecoilValue(editingMessageAtom);
     const setEditingMessage = useSetRecoilState(editingMessageAtom);
     const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
-    const { editMessage } = useMessageActions(conversationId)
+    const { editMessage } = useMessageActions(conversationId);
 
+    useEffect(() => {
+        queryClient.removeQueries({
+            queryKey: ['messages', conversationId]
+        });
+
+    }, [conversationId, queryClient]);
+
+    console.log("Data fetched: ", data);
 
     const handleSendMessage = (message: string) => {
         if (message.trim()) sendMessage(message);
@@ -33,7 +48,7 @@ const ChatRoomPage: React.FC = () => {
         editMessage(id, updatedText);
 
         setMessages(prev =>
-            prev.map(m => (m.id === id ? { ...m, content: updatedText, updated_at: new Date().toISOString()} : m))
+            prev.map(m => (m.id === id ? { ...m, content: updatedText, updated_at: new Date().toISOString() } : m))
         );
 
         setEditingMessage(null);
@@ -43,7 +58,7 @@ const ChatRoomPage: React.FC = () => {
         setEditingMessage(null);
     };
 
-    const messages = data?.messages || [];
+    const messages = data?.pages[0]?.messages || [];
     const otherParticipant = participant || messages?.[0]?.recipient;
 
     return (
@@ -64,6 +79,9 @@ const ChatRoomPage: React.FC = () => {
                     <MessageList
                         conversationId={conversationId}
                         currentUserId={currentUser?.id}
+                        hasOlderMessages={hasOlderMessages}
+                        isFetchingNextPage={isFetchingNextPage}
+                        fetchNextPage={fetchNextPage}
                     />
                     <MessageInput
                         conversationId={conversationId}

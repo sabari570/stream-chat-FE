@@ -1,5 +1,5 @@
 // src/components/chat/MessageInput.tsx
-import React, { useEffect, useState } from "react";
+import React, { memo, useEffect, useState } from "react";
 import { Check, Send, X } from "lucide-react";
 import TextField from "../common/TextField";
 import { useTypingIndicator } from "../../hooks/useTypingIndicator";
@@ -137,4 +137,4 @@ const MessageInput: React.FC<MessageInputProps> = ({
     );
 };
 
-export default MessageInput;
+export default memo(MessageInput);

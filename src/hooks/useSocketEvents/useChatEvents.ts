@@ -4,6 +4,7 @@ import { useSetRecoilState } from "recoil";
 import { messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import { useMutation } from "@tanstack/react-query";
 import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
+import { useChatCacheUpdater } from "../useChatCacheUpdater";
 
 export const useChatSocket = (conversationId: number) => {
     const { chatSocket, connectChatSocket, disconnectChatSocket } = useSocketContext();
@@ -11,6 +12,9 @@ export const useChatSocket = (conversationId: number) => {
     const [isConnected, setIsConnected] = useState(false);
     const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
     const setTypingUsers = useSetRecoilState(typingUsersAtomFamily(conversationId));
+
+    // Initializing cache updater
+    const messageCacheUpdater = useChatCacheUpdater(conversationId);
 
     useEffect(() => {
         socketRef.current = chatSocket;
@@ -88,6 +92,7 @@ export const useChatSocket = (conversationId: number) => {
                             if (prev.some((m) => m.id === payload.id)) return prev;
                             return [...prev, payload];
                         });
+                        messageCacheUpdater.handleIncomingMessage(payload);
                         break;
 
                     case "message_sent":
@@ -98,6 +103,7 @@ export const useChatSocket = (conversationId: number) => {
                                     : msg
                             )
                         );
+                        messageCacheUpdater.handleMessageSent(payload.temp_id, payload.message_id);
                         break;
 
                     case "delivered":
@@ -108,6 +114,7 @@ export const useChatSocket = (conversationId: number) => {
                                     : msg
                             )
                         );
+                        messageCacheUpdater.handleMessageDelivered(payload.message_id);
                         break;
 
                     case "read_bulk":
@@ -118,6 +125,7 @@ export const useChatSocket = (conversationId: number) => {
                                     : m
                             )
                         );
+                        messageCacheUpdater.handleBulkRead(payload.message_ids);
                         break;
 
                     case "typing":
@@ -132,12 +140,14 @@ export const useChatSocket = (conversationId: number) => {
                                     : m
                             )
                         );
+                        messageCacheUpdater.handleBulkDelivered(payload.message_ids);
                         break;
 
                     case "message_edited":
                         setMessages((prev) =>
                             prev.map((m) => (m.id === payload.id ? payload : m))
                         );
+                        messageCacheUpdater.handleMessageEdited(payload);
                         break;
 
                     case "messages_deleted":
@@ -154,6 +164,7 @@ export const useChatSocket = (conversationId: number) => {
                                     : m
                             )
                         );
+                        messageCacheUpdater.handleMessagesDeleted(ids);
                         break;
 
                     default:

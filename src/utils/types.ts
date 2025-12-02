@@ -92,11 +92,11 @@ export interface Message {
   deleted?: boolean;
 }
 
-export interface Pagination {
-  page: number;
+export interface MessagePagination {
+  current_page: number;
   page_size: number;
   total_pages: number;
-  total_count: number;
+  total_messages: number;
   has_older: boolean;
   has_newer: boolean;
 }
@@ -104,7 +104,7 @@ export interface Pagination {
 export interface MessagesResponse {
   messages: Message[];
   conversation_id: number;
-  pagination: Pagination;
+  pagination: MessagePagination;
 }
 
 // ########################
