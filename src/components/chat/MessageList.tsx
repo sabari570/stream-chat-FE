@@ -27,6 +27,7 @@ const MessageList: React.FC<Props> = ({
     const topObserverRef = useRef<HTMLDivElement | null>(null);
     const prevMessageCount = useRef<number>(0);
     const prevScrollHeight = useRef<number>(0);
+    const prevScrollTop = useRef<number>(0);
     const isInitialLoad = useRef<boolean>(true);
 
     const { chatSocket } = useSocketContext();
@@ -55,6 +56,7 @@ const MessageList: React.FC<Props> = ({
                     // Store current scroll height before loading new messages
                     if (messagesContainerRef.current) {
                         prevScrollHeight.current = messagesContainerRef.current.scrollHeight;
+                        prevScrollTop.current = messagesContainerRef.current.scrollTop;
                     }
 
                     fetchNextPage();
@@ -67,6 +69,7 @@ const MessageList: React.FC<Props> = ({
             }
         );
 
+        // We are observing the top sentinel element
         observer.observe(topObserverRef.current);
 
         return () => observer.disconnect();
@@ -89,10 +92,14 @@ const MessageList: React.FC<Props> = ({
         // If new messages were added (scroll height increased)
         if (currentScrollHeight > prevScrollHeight.current && prevScrollHeight.current > 0) {
             // Calculate how much the height increased
+            console.log('Previous scroll height:', prevScrollHeight.current);
+            console.log('Current scroll height:', currentScrollHeight);
             const heightDifference = currentScrollHeight - prevScrollHeight.current;
+            console.log('Height difference after loading older messages:', heightDifference);
 
             // Adjust scroll position to maintain view
-            container.scrollTop = container.scrollTop + heightDifference;
+            container.scrollTop = prevScrollTop.current + heightDifference;
+            console.log('Adjusted scrollTop to:', container.scrollTop);
 
             console.log('📍 Maintained scroll position after loading older messages');
         }
