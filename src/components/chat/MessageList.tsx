@@ -1,11 +1,11 @@
-import React, { memo, useCallback, useEffect, useRef } from "react";
+import React, { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useRecoilValue, useSetRecoilState } from "recoil";
 import { editingMessageAtom, messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import type { Message } from "../../utils/types";
 import MessageCard from "./MessageCard";
 import { useSocketContext } from "../../providers/SocketProvider";
 import { useMessageActions } from "../../hooks/useMessageActions";
-import { Loader2 } from "lucide-react";
+import { ArrowDown, Loader2 } from "lucide-react";
 interface Props {
     conversationId: number;
     currentUserId?: string;
@@ -22,6 +22,10 @@ const MessageList: React.FC<Props> = ({
     fetchNextPage,
 }) => {
     const messages = useRecoilValue(messageAtomFamily(conversationId));
+    const { chatSocket } = useSocketContext();
+    const { deleteMessages } = useMessageActions(conversationId);
+    const setEditing = useSetRecoilState(editingMessageAtom);
+
     const endOfMessagesRef = useRef<HTMLDivElement | null>(null);
     const messagesContainerRef = useRef<HTMLDivElement | null>(null);
     const topObserverRef = useRef<HTMLDivElement | null>(null);
@@ -29,10 +33,40 @@ const MessageList: React.FC<Props> = ({
     const prevScrollHeight = useRef<number>(0);
     const prevScrollTop = useRef<number>(0);
     const isInitialLoad = useRef<boolean>(true);
+    const manualJump = useRef<boolean>(false);
+    const prevLastMessageId = useRef<number | null>(null);
+    const [showJumpToBottom, setShowJumpToBottom] = useState(false);
 
-    const { chatSocket } = useSocketContext();
-    const { deleteMessages } = useMessageActions(conversationId);
-    const setEditing = useSetRecoilState(editingMessageAtom);
+    /**
+     * Logic to hide "Jump to Bottom" button when user scrolls to bottom
+     */
+    useEffect(() => {
+        const container = messagesContainerRef.current;
+        if (!container) return;
+
+        let timeoutId: number;
+        const handleScroll = () => {
+            clearTimeout(timeoutId);
+            timeoutId = setTimeout(() => {
+                const isNearBottom =
+                    container.scrollHeight - container.scrollTop - container.clientHeight < 150;
+                if (isNearBottom) {
+                    setShowJumpToBottom(false);
+                }
+            }, 100); // Debounce by 100ms
+        };
+
+        container.addEventListener("scroll", handleScroll, { passive: true });
+        console.log("Scroll positions right now:", {
+            scrollTop: container.scrollTop,
+            scrollHeight: container.scrollHeight,
+            clientHeight: container.clientHeight,
+        });
+        return () => {
+            clearTimeout(timeoutId);
+            container.removeEventListener("scroll", handleScroll);
+        };
+    }, []);
 
     // ============================================
     // INFINITE SCROLL LOGIC (Load Older Messages)
@@ -92,20 +126,45 @@ const MessageList: React.FC<Props> = ({
         // If new messages were added (scroll height increased)
         if (currentScrollHeight > prevScrollHeight.current && prevScrollHeight.current > 0) {
             // Calculate how much the height increased
-            console.log('Previous scroll height:', prevScrollHeight.current);
-            console.log('Current scroll height:', currentScrollHeight);
             const heightDifference = currentScrollHeight - prevScrollHeight.current;
-            console.log('Height difference after loading older messages:', heightDifference);
-
             // Adjust scroll position to maintain view
             container.scrollTop = prevScrollTop.current + heightDifference;
-            console.log('Adjusted scrollTop to:', container.scrollTop);
-
             console.log('📍 Maintained scroll position after loading older messages');
         }
 
         prevScrollHeight.current = currentScrollHeight;
     }, [messages.length]);
+
+    /**
+     * Logic for showing "Jump to Bottom" button
+     * when user is not near the bottom and new messages arrive
+     */
+    useEffect(() => {
+        const container = messagesContainerRef.current;
+        if (!container) return;
+
+        const isNearBottom =
+            container.scrollHeight - container.scrollTop - container.clientHeight < 150;
+
+        // NEW MESSAGE LOGIC
+        if (messages.length > prevMessageCount.current) {
+            if (isNearBottom || manualJump.current) {
+                // Scroll to bottom normally
+                endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+
+                // Reset scroll memory
+                manualJump.current = false;
+                prevScrollTop.current = 0;
+                prevScrollHeight.current = 0;
+            } else {
+                // Show jump button if user is reading older messages
+                setShowJumpToBottom(true);
+            }
+        }
+
+        prevMessageCount.current = messages.length;
+    }, [messages.length]);
+
 
     /**
      * Scroll to bottom on initial load and when new messages arrive
@@ -199,7 +258,32 @@ const MessageList: React.FC<Props> = ({
         });
 
         return () => observer.current?.disconnect();
-    }, [messages, handleVisibility, chatSocket]);
+    }, [messages.length, handleVisibility, chatSocket]);
+
+    // ============================================
+    // ALWAYS SCROLL TO BOTTOM WHEN NEW MESSAGE ARRIVES
+    // ============================================
+    useEffect(() => {
+        if (!messages.length) return;
+
+        const lastMessage = messages[messages.length - 1];
+
+        // Detect if this is a new message (not older history)
+        const isNewMessage = lastMessage.id !== prevLastMessageId.current;
+        console.log('Is new message:', isNewMessage);
+
+        if (isNewMessage) {
+            // // RESET SCROLL MEMORY WHEN MANUALLY JUMPING TO BOTTOM
+            prevScrollTop.current = 0;
+            prevScrollHeight.current = 0;
+
+            endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+        }
+
+        prevLastMessageId.current = lastMessage.id;
+    }, [messages]);
+
+    console.log("COMPONENT RENDER: MessageList");
 
     return (
         <div
@@ -223,6 +307,7 @@ const MessageList: React.FC<Props> = ({
                     return (
                         <div
                             key={msg.id !== -1 ? msg.id : msg.temp_id}
+                            // key={`${msg.id}-${Date.now()}-${Math.random()}`}
                             data-id={msg.id}
                             className={`relative max-w-[75%] px-3 py-2 rounded-2xl shadow-sm flex flex-col ${isOwn
                                 ? 'self-end bg-blue-800 text-white rounded-br-none'
@@ -238,6 +323,26 @@ const MessageList: React.FC<Props> = ({
                         </div>
                     );
                 })}
+
+                {showJumpToBottom && (
+                    <button
+                        onClick={() => {
+                            manualJump.current = true;
+
+                            // RESET SCROLL MEMORY WHEN MANUALLY JUMPING TO BOTTOM
+                            prevScrollTop.current = 0;
+                            prevScrollHeight.current = 0;
+
+                            endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+                            setShowJumpToBottom(false);
+                        }}
+                        className="fixed bottom-40 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-blue-800 text-white px-4 py-2 rounded-full shadow-lg shadow-blue-300/30 font-medium transition-all hover:bg-blue-700 active:scale-95 z-50"
+                    >
+                        <ArrowDown className="w-5 h-5" />
+                        Jump to bottom
+                    </button>
+                )}
+
 
                 {/* Bottom anchor for scrolling to latest */}
                 <div ref={endOfMessagesRef} />

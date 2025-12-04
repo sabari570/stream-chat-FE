@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useMemo } from "react";
 import { useParams, useLocation } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import ChatHeader from "../../components/chat/ChatHeader";
@@ -38,28 +38,26 @@ const ChatRoomPage: React.FC = () => {
 
     }, [conversationId, queryClient]);
 
-    console.log("Data fetched: ", data);
-
-    const handleSendMessage = (message: string) => {
+    const handleSendMessage = useCallback((message: string) => {
         if (message.trim()) sendMessage(message);
-    };
+    }, [sendMessage]);
 
-    const handleConfirmEdit = (id: number, updatedText: string) => {
+    const handleConfirmEdit = useCallback((id: number, updatedText: string) => {
         editMessage(id, updatedText);
-
         setMessages(prev =>
             prev.map(m => (m.id === id ? { ...m, content: updatedText, updated_at: new Date().toISOString() } : m))
         );
-
         setEditingMessage(null);
-    };
+    }, [editMessage, setMessages, setEditingMessage]);
 
-    const handleCancelEdit = () => {
+    const handleCancelEdit = useCallback(() => {
         setEditingMessage(null);
-    };
+    }, [setEditingMessage]);
 
-    const messages = data?.pages[0]?.messages || [];
+    const messages = useMemo(() => data?.pages[0]?.messages ?? [], [data]);
     const otherParticipant = participant || messages?.[0]?.recipient;
+
+    console.log("COMPONENT RENDER: ChatRoomPage");
 
     return (
         <div className="flex flex-col h-[calc(100vh-100px)]">
