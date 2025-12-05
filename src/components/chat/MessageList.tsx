@@ -38,6 +38,19 @@ const MessageList: React.FC<Props> = ({
     const [showJumpToBottom, setShowJumpToBottom] = useState(false);
 
     /**
+     * JUMP TO BOTTOM HANDLER
+     * Reset scroll memory when manually jumping
+     */
+    const handleJumpToBottom = useCallback(() => {
+        console.log('⬇️ Manual jump to bottom');
+        manualJump.current = true;
+        prevScrollTop.current = 0;
+        prevScrollHeight.current = 0;
+        endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
+        setShowJumpToBottom(false);
+    }, []);
+
+    /**
      * Logic to hide "Jump to Bottom" button when user scrolls to bottom
      */
     useEffect(() => {
@@ -118,18 +131,27 @@ const MessageList: React.FC<Props> = ({
      * So user stays viewing the same message they were looking at
      */
     useEffect(() => {
-        if (!messagesContainerRef.current) return;
-
         const container = messagesContainerRef.current;
+        if (!container) return;
+
         const currentScrollHeight = container.scrollHeight;
 
-        // If new messages were added (scroll height increased)
-        if (currentScrollHeight > prevScrollHeight.current && prevScrollHeight.current > 0) {
-            // Calculate how much the height increased
+        // Detect if user is already at (or close to) the bottom
+        const isNearBottom =
+            container.scrollHeight - container.scrollTop - container.clientHeight < 150;
+
+        // Only maintain scroll position if:
+        // 1. Scroll height changed (means older messages loaded)
+        // 2. We are NOT already at bottom
+        // 3. And we have a valid previous height stored
+        if (
+            currentScrollHeight > prevScrollHeight.current &&
+            prevScrollHeight.current > 0 &&
+            !isNearBottom
+        ) {
             const heightDifference = currentScrollHeight - prevScrollHeight.current;
-            // Adjust scroll position to maintain view
             container.scrollTop = prevScrollTop.current + heightDifference;
-            console.log('📍 Maintained scroll position after loading older messages');
+            console.log("📍 Maintained scroll position after loading older messages");
         }
 
         prevScrollHeight.current = currentScrollHeight;
@@ -307,7 +329,6 @@ const MessageList: React.FC<Props> = ({
                     return (
                         <div
                             key={msg.id !== -1 ? msg.id : msg.temp_id}
-                            // key={`${msg.id}-${Date.now()}-${Math.random()}`}
                             data-id={msg.id}
                             className={`relative max-w-[75%] px-3 py-2 rounded-2xl shadow-sm flex flex-col ${isOwn
                                 ? 'self-end bg-blue-800 text-white rounded-br-none'
@@ -326,16 +347,7 @@ const MessageList: React.FC<Props> = ({
 
                 {showJumpToBottom && (
                     <button
-                        onClick={() => {
-                            manualJump.current = true;
-
-                            // RESET SCROLL MEMORY WHEN MANUALLY JUMPING TO BOTTOM
-                            prevScrollTop.current = 0;
-                            prevScrollHeight.current = 0;
-
-                            endOfMessagesRef.current?.scrollIntoView({ behavior: "smooth" });
-                            setShowJumpToBottom(false);
-                        }}
+                        onClick={handleJumpToBottom}
                         className="fixed bottom-40 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-blue-800 text-white px-4 py-2 rounded-full shadow-lg shadow-blue-300/30 font-medium transition-all hover:bg-blue-700 active:scale-95 z-50"
                     >
                         <ArrowDown className="w-5 h-5" />
