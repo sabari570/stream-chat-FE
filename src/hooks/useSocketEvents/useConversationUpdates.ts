@@ -26,13 +26,15 @@ export const useConversationUpdates = () => {
                     setConversations((prev) => {
                         const exists = prev.some((c) => c.id === updatedConv.id);
 
-                        if (exists) {
-                            return prev.map((c) =>
-                                c.id === updatedConv.id ? updatedConv : c
-                            );
-                        } else {
-                            return [updatedConv, ...prev];
-                        }
+                        let newList = exists
+                            ? prev.map((c) => (c.id === updatedConv.id ? updatedConv : c))
+                            : [updatedConv, ...prev];
+
+                        return newList.sort(
+                            (a, b) =>
+                                new Date(b.last_message_at).getTime() -
+                                new Date(a.last_message_at).getTime()
+                        );
                     });
 
                     // ---------------------
@@ -45,11 +47,17 @@ export const useConversationUpdates = () => {
                             (c: any) => c.id === updatedConv.id
                         );
 
-                        const newList = exists
+                        let newList = exists
                             ? oldData.conversations.map((c: any) =>
                                 c.id === updatedConv.id ? updatedConv : c
                             )
                             : [updatedConv, ...oldData.conversations];
+
+                        // Reorder based on latest message timestamp
+                        newList = newList.sort((a: any, b: any) =>
+                            new Date(b.last_message?.created_at || b.updated_at).getTime() -
+                            new Date(a.last_message?.created_at || a.updated_at).getTime()
+                        );
 
                         return {
                             ...oldData,
