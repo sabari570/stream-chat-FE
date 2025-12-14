@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSocketContext } from "../../providers/SocketProvider";
-import { useSetRecoilState } from "recoil";
+import { useResetRecoilState, useSetRecoilState } from "recoil";
 import { messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import { useMutation } from "@tanstack/react-query";
 import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
@@ -27,11 +27,17 @@ export const useChatSocket = (conversationId: number) => {
         },
     });
 
+    // --- For resetting the typing users list --
+    const resetTypingUsers = useResetRecoilState(
+        typingUsersAtomFamily(conversationId)
+    );
+
     // --- Connect on mount ---
     useEffect(() => {
         const url = `chat/${conversationId}/`;
         connectChatSocket(url);
         return () => {
+            resetTypingUsers();
             disconnectChatSocket();
         };
     }, [conversationId]);
@@ -78,6 +84,7 @@ export const useChatSocket = (conversationId: number) => {
         };
 
         const handleClose = () => {
+            resetTypingUsers();
             setIsConnected(false);
         };
 
