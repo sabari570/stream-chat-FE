@@ -1,6 +1,10 @@
 // src/context/SocketProvider.tsx
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { createSocketConnection } from "../services/socketService";
+import { useSetRecoilState } from "recoil";
+import { authAtom } from "../recoil/atoms/authAtom";
+import { userAtom } from "../recoil/atoms/userAtom";
+import { notify } from "../utils/toastUtils";
 
 interface SocketContextType {
   presenceSocket: WebSocket | null;
@@ -21,12 +25,15 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [presenceSocket, setPresenceSocket] = useState<WebSocket | null>(null);
   const [chatSocket, setChatSocket] = useState<WebSocket | null>(null);
   const [conversationSocket, setConversationSocket] = useState<WebSocket | null>(null);
+  const setAuth = useSetRecoilState(authAtom);
+  const setUser = useSetRecoilState(userAtom);
 
   // Refs to track reconnect state
   const presenceReconnectRef = useRef<number | null>(null);
   const chatReconnectRef = useRef<number | null>(null);
   const conversationReconnectRef = useRef<number | null>(null);
   const presenceHeartBeatRef = useRef<number | null>(null);
+  const sessionExpiredRef = useRef(false);
 
 
   // Utility: reconnect with exponential backoff
@@ -73,7 +80,12 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             presenceReconnectRef.current = null;
           }
         },
-        onClose: () => {
+        onClose: (event) => {
+          if (sessionExpiredRef.current) return;
+          if (event.code === 4001) {
+            handleSessionExpired();
+            return;
+          }
           console.log("⚠️ Presence socket closed!");
 
           // STOP HEARTBEAT
@@ -110,7 +122,12 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             chatReconnectRef.current = null;
           }
         },
-        onClose: () => {
+        onClose: (event) => {
+          if (sessionExpiredRef.current) return;
+          if (event.code === 4001) {
+            handleSessionExpired();
+            return;
+          }
           console.log("⚠️ Chat socket closed!");
           if (chatSocket !== null) scheduleReconnect("chat", url, token, attempt);
         },
@@ -138,7 +155,12 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             conversationReconnectRef.current = null;
           }
         },
-        onClose: () => {
+        onClose: (event) => {
+          if (sessionExpiredRef.current) return;
+          if (event.code === 4001) {
+            handleSessionExpired();
+            return;
+          }
           console.log("⚠️ Conversation socket closed!");
           if (conversationSocket !== null)
             scheduleReconnect("conversations", url, token, attempt);
@@ -190,6 +212,19 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     disconnectChatSocket();
     disconnectConversationSocket();
   }, [disconnectPresenceSocket, disconnectChatSocket, disconnectConversationSocket]);
+
+  const handleSessionExpired = useCallback(() => {
+    if (sessionExpiredRef.current) return;
+    sessionExpiredRef.current = true;
+
+    console.warn("🔒 Session expired (token). Logging out...");
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    setUser(null);
+    setAuth({ isAuthenticated: false, isLoading: false, error: null, token: null });
+    notify.error("Session expired. Please log in again.");
+    disconnectAll();
+  }, [disconnectAll, setAuth, setUser]);
 
   // Cleanup when provider unmounts
   useEffect(() => {

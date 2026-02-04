@@ -7,7 +7,7 @@ interface CreateSocketOptions {
   token?: string;
   onMessage?: (event: MessageEvent) => void;
   onOpen?: () => void;
-  onClose?: () => void;
+  onClose?: (event: CloseEvent) => void;
   onError?: (event: Event) => void;
 }
 
@@ -44,9 +44,9 @@ export const createSocketConnection = ({
     onMessage?.(event);
   };
 
-  socket.onclose = () => {
+  socket.onclose = (event) => {
     console.log("🔌 WebSocket closed:", socketUrl);
-    onClose?.();
+    onClose?.(event);
   };
 
   socket.onerror = (event) => {
