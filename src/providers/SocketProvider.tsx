@@ -26,6 +26,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const presenceReconnectRef = useRef<number | null>(null);
   const chatReconnectRef = useRef<number | null>(null);
   const conversationReconnectRef = useRef<number | null>(null);
+  const presenceHeartBeatRef = useRef<number | null>(null);
 
 
   // Utility: reconnect with exponential backoff
@@ -59,6 +60,14 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         token,
         onOpen: () => {
           console.log("✅ Presence socket connected!");
+
+          // START HEARTBEAT
+          presenceHeartBeatRef.current = window.setInterval(() => {
+            if (socket.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify({ type: "ping" }));
+            }
+          }, 25000); // 25s < Redis TTL (60s)
+
           if (presenceReconnectRef.current) {
             clearTimeout(presenceReconnectRef.current);
             presenceReconnectRef.current = null;
@@ -66,6 +75,13 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         },
         onClose: () => {
           console.log("⚠️ Presence socket closed!");
+
+          // STOP HEARTBEAT
+          if (presenceHeartBeatRef.current) {
+            clearInterval(presenceHeartBeatRef.current);
+            presenceHeartBeatRef.current = null;
+          }
+
           // Auto-reconnect only if user didn’t manually disconnect
           if (presenceSocket !== null) scheduleReconnect("presence", url, token, attempt);
         },
@@ -142,6 +158,13 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const disconnectPresenceSocket = useCallback(() => {
     if (presenceReconnectRef.current) clearTimeout(presenceReconnectRef.current);
     presenceReconnectRef.current = null;
+
+    // STOP HEARTBEAT
+    if (presenceHeartBeatRef.current) {
+      clearInterval(presenceHeartBeatRef.current);
+      presenceHeartBeatRef.current = null;
+    }
+
     presenceSocket?.close();
     setPresenceSocket(null);
   }, [presenceSocket]);

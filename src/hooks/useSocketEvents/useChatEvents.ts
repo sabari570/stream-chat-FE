@@ -37,6 +37,10 @@ export const useChatSocket = (conversationId: number) => {
         const url = `chat/${conversationId}/`;
         connectChatSocket(url);
         return () => {
+            socketRef.current?.send(JSON.stringify({
+                type: "inactive_conversation",
+                conversation_id: conversationId,
+            }));
             resetTypingUsers();
             disconnectChatSocket();
         };
@@ -81,9 +85,21 @@ export const useChatSocket = (conversationId: number) => {
 
         const handleOpen = () => {
             setIsConnected(true);
+
+            // Tell backend user is viewing this conversation
+            chatSocket?.send(JSON.stringify({
+                type: "active_conversation",
+                conversation_id: conversationId,
+            }));
         };
 
         const handleClose = () => {
+
+            // Tell backend user left this conversation
+            chatSocket?.send(JSON.stringify({
+                type: "inactive_conversation",
+                conversation_id: conversationId,
+            }));
             resetTypingUsers();
             setIsConnected(false);
         };

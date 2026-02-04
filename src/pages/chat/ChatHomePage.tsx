@@ -10,6 +10,7 @@ import { useSocketContext } from '../../providers/SocketProvider';
 import { presenceAtom } from '../../recoil/atoms/presenceAtom';
 import { conversationsAtom } from '../../recoil/atoms/conversationsAtom';
 import { useConversationUpdates } from '../../hooks/useSocketEvents/useConversationUpdates';
+import { usePushNotifications } from '../../hooks/usePushNotifications';
 
 const ChatHomePage: React.FC = () => {
   const user = useRecoilValue(userAtom);
@@ -21,6 +22,8 @@ const ChatHomePage: React.FC = () => {
   const resetPresence = useResetRecoilState(presenceAtom);
   const setConversations = useSetRecoilState(conversationsAtom);
   const resetConversations = useResetRecoilState(conversationsAtom);
+
+  usePushNotifications(user?.id ? Number.parseInt(user.id) : 0);
 
   useEffect(() => {
     if (data?.conversations) {
