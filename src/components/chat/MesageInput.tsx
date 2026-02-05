@@ -86,7 +86,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
     return (
         <form
             onSubmit={handleSend}
-            className="flex items-center gap-2 p-3 border-t bg-white"
+            className="flex items-center gap-2 p-3 border-t border-slate-800 bg-slate-900/70"
         >
             <div className="flex-1">
                 <TextField
@@ -96,7 +96,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     value={message}
                     onChange={handleInputChange}
                     disabled={disabled || !isConnected}
-                    icon={<Send className="text-gray-400 w-4 h-4" />}
+                    icon={<Send className="text-slate-500 w-4 h-4" />}
                 // you can also add helperText or error props if needed
                 />
             </div>
@@ -106,7 +106,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     {/* Cancel edit */}
                     <button
                         type="button"
-                        className="bg-gray-300 text-black rounded-full p-2 hover:bg-gray-400"
+                        className="bg-slate-800 text-slate-200 rounded-full p-2 hover:bg-slate-700"
                         onClick={() => {
                             onCancelEdit?.();
                             setMessage("");
@@ -119,7 +119,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     <button
                         type="submit"
                         disabled={!message.trim()}
-                        className="bg-green-600 text-white rounded-full p-2 hover:bg-green-700 disabled:opacity-50"
+                        className="bg-emerald-500 text-slate-950 rounded-full p-2 hover:bg-emerald-400 disabled:opacity-50"
                     >
                         <Check size={20} />
                     </button>
@@ -128,7 +128,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
                 <button
                     type="submit"
                     disabled={!message.trim() || disabled}
-                    className="bg-blue-500 text-white rounded-full p-2 hover:bg-blue-600 disabled:opacity-50"
+                    className="bg-cyan-500 text-slate-950 rounded-full p-2 hover:bg-cyan-400 disabled:opacity-50"
                 >
                     <Send size={20} />
                 </button>

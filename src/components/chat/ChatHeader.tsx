@@ -46,44 +46,44 @@ const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen, con
         if (isUserTyping) {
             return (
                 <div className="flex items-center gap-1.5 animate-fade-in">
-                    <span className="text-blue-600 font-medium">typing</span>
+                    <span className="text-cyan-400 font-medium">typing</span>
                     <TypingDots />
                 </div>
             );
         }
 
         if (currentlyOnline) {
-            return <div className="flex items-center gap-1 text-sm text-gray-500">
+            return <div className="flex items-center gap-1 text-sm text-emerald-400">
                 <span>Online</span>
             </div>;
         }
 
         return (
             <div className="flex items-center gap-1.5">
-                <span className="inline-block h-2 w-2 bg-gray-400 rounded-full"></span>
+                <span className="inline-block h-2 w-2 bg-slate-500 rounded-full"></span>
                 <span>{getLastSeenText()}</span>
             </div>
         );
     };
 
     return (
-        <div className="flex items-center gap-3 p-4 border-b bg-white sticky top-0 z-10">
+        <div className="flex items-center gap-3 p-4 border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
             {/* Avatar */}
             <div className="relative">
-                <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center font-medium text-gray-600">
+                <div className="h-10 w-10 rounded-full bg-slate-800 flex items-center justify-center font-medium text-slate-200">
                     {username.charAt(0).toUpperCase()}
                 </div>
                 {currentlyOnline && (
-                    <span className="absolute bottom-0 right-0 h-3 w-3 bg-green-500 border-2 border-white rounded-full"></span>
+                    <span className="absolute bottom-0 right-0 h-3 w-3 bg-emerald-400 border-2 border-slate-900 rounded-full"></span>
                 )}
             </div>
 
             {/* User Info */}
             <div className="flex flex-col min-w-0 flex-1">
-                <h3 className="text-left font-semibold text-gray-900 truncate">
+                <h3 className="text-left font-semibold text-slate-100 truncate">
                     {username}
                 </h3>
-                <div className="flex items-center text-sm text-gray-600">
+                <div className="flex items-center text-sm text-slate-400">
                     {getStatusDisplay()}
                 </div>
             </div>

@@ -5,7 +5,7 @@ export const TypingDots: React.FC = () => {
         width: "6px",
         height: "6px",
         borderRadius: "50%",
-        backgroundColor: "#2563EB", // neutral gray
+        backgroundColor: "#22D3EE",
         display: "inline-block",
         animation: "typingBounce 1.2s infinite ease-in-out",
     } as React.CSSProperties;

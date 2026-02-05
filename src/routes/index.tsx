@@ -40,7 +40,7 @@ const AppRoutes: React.FC = () => {
           }
         />
         <Route path="/" element={<Navigate to="/auth/login" replace />} />
-        <Route path="*" element={<div className="p-8">404 - Not Found</div>} />
+        <Route path="*" element={<div className="p-8 text-slate-300">404 - Not Found</div>} />
       </Routes>
     </Suspense>
   );

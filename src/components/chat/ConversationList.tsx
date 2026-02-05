@@ -8,7 +8,7 @@ interface Props {
 
 const ConversationList: React.FC<Props> = ({ conversations }) => {
     return (
-        <div className="bg-white rounded-2xl shadow-sm divide-y">
+        <div className="bg-slate-900/80 rounded-2xl border border-slate-800 shadow-[0_10px_30px_-20px_rgba(0,0,0,0.7)] divide-y divide-slate-800">
             {conversations.map((conv) => (
                 <ConversationCard key={conv.id} conversation={conv} />
             ))}

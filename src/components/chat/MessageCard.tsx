@@ -25,9 +25,9 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
         if (!isOwn || isDeleted) return null;
         const baseClass = "w-4 h-4 ml-1";
         switch (message.status) {
-            case "SENT": return <Check strokeWidth={3} className={`${baseClass} text-gray-200`} />;
-            case "DELIVERED": return <CheckCheck strokeWidth={3} className={`${baseClass} text-gray-100`} />;
-            case "READ": return <CheckCheck strokeWidth={4} className={`${baseClass} text-green-500`} />;
+            case "SENT": return <Check strokeWidth={3} className={`${baseClass} text-slate-200`} />;
+            case "DELIVERED": return <CheckCheck strokeWidth={3} className={`${baseClass} text-slate-100`} />;
+            case "READ": return <CheckCheck strokeWidth={4} className={`${baseClass} text-emerald-400`} />;
             default: return null;
         }
     };
@@ -41,7 +41,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
             >
                 {/* message bubble */}
                 {isDeleted ? (
-                    <p className="italic text-gray-500 text-sm bg-gray-200 py-1 px-3 rounded-md inline-block">
+                    <p className="italic text-slate-400 text-sm bg-slate-900/60 py-1 px-3 rounded-md inline-block border border-slate-800">
                         This message was deleted
                     </p>
                 ) : (
@@ -51,18 +51,18 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
                 {/* Animated hover icons (hidden if deleted) */}
                 {isOwn && !isDeleted && (
                     <div
-                        className={`absolute -top-5 right-0 flex gap-2 bg-white py-1 px-2 rounded-md shadow transition-all duration-200 ${
+                        className={`absolute -top-5 right-0 flex gap-2 bg-slate-900 py-1 px-2 rounded-md border border-slate-800 shadow transition-all duration-200 ${
                             hover ? "opacity-100 translate-y-0" : "opacity-0 pointer-events-none -translate-y-1"
                         }`}
                     >
                         <Pencil
                             size={16}
-                            className="cursor-pointer text-blue-600"
+                            className="cursor-pointer text-cyan-400"
                             onClick={() => onEdit(message)}
                         />
                         <Trash
                             size={16}
-                            className="cursor-pointer text-red-600"
+                            className="cursor-pointer text-rose-400"
                             onClick={() => setShowDeletePopup(true)}
                         />
                     </div>
@@ -71,7 +71,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
                 {/* Time + status */}
                 <div
                     className={`flex items-center justify-end mt-1 space-x-1 text-[10px] ${
-                        isOwn ? "text-blue-100" : "text-gray-400"
+                        isOwn ? "text-slate-950/80" : "text-slate-500"
                     }`}
                 >
                     <span>{formattedTime}</span>

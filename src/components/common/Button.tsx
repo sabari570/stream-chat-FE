@@ -20,12 +20,12 @@ const sizeClasses = {
 };
 
 const Button: React.FC<ButtonProps> = ({ children, variant = 'primary', size = 'md', fullWidth, loading, disabled, type = 'button', onClick, icon }) => {
-  const base = 'inline-flex items-center justify-center rounded-md font-medium transition focus:outline-none cursor-pointer';
+  const base = 'inline-flex items-center justify-center rounded-md font-medium transition focus:outline-none cursor-pointer ring-1 ring-transparent focus-visible:ring-2 focus-visible:ring-cyan-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900';
   const variantClasses = {
-    primary: 'bg-blue-600 text-white hover:bg-blue-600/95',
-    secondary: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
-    outline: 'border border-gray-200 text-gray-800 bg-white',
-    ghost: 'bg-transparent text-gray-800'
+    primary: 'bg-cyan-500 text-slate-950 hover:bg-cyan-400',
+    secondary: 'bg-slate-800 text-slate-200 hover:bg-slate-700',
+    outline: 'border border-slate-700 text-slate-200 bg-slate-900 hover:bg-slate-800',
+    ghost: 'bg-transparent text-slate-200 hover:bg-slate-800/60'
   };
 
   return (

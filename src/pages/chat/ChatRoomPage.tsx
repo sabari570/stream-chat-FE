@@ -60,10 +60,10 @@ const ChatRoomPage: React.FC = () => {
     console.log("COMPONENT RENDER: ChatRoomPage");
 
     return (
-        <div className="flex flex-col h-[calc(100vh-100px)]">
+        <div className="flex flex-col h-[calc(100vh-100px)] bg-slate-950 border border-slate-900/60 rounded-2xl overflow-hidden">
             {isLoading || !data || !isConnected ? (
                 <div className="flex items-center justify-center h-full">
-                    <Loader2 className="animate-spin text-gray-500" size={32} />
+                    <Loader2 className="animate-spin text-slate-400" size={32} />
                 </div>
             ) : (
                 <>

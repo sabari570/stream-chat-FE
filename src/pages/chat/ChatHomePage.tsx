@@ -47,12 +47,12 @@ const ChatHomePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen p-8 bg-gray-50">
+    <div className="min-h-screen p-8 bg-slate-950">
       <div className="max-w-5xl mx-auto">
         <header className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-left text-2xl font-semibold text-gray-800">Chats</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="text-left text-2xl font-semibold text-slate-100">Chats</h1>
+            <p className="text-sm text-slate-400 mt-1">
               Welcome {user?.username || "Guest"} 👋
             </p>
           </div>
@@ -60,14 +60,14 @@ const ChatHomePage: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2 bg-blue-500 text-white rounded-xl text-sm hover:bg-blue-600 transition"
+              className="px-4 py-2 bg-cyan-500 text-slate-950 rounded-xl text-sm hover:bg-cyan-400 transition shadow-[0_8px_20px_-12px_rgba(34,211,238,0.6)]"
             >
               Start New Chat
             </button>
 
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-red-500 text-white rounded-xl text-sm hover:bg-red-600 transition"
+              className="px-4 py-2 bg-rose-500 text-white rounded-xl text-sm hover:bg-rose-400 transition shadow-[0_8px_20px_-12px_rgba(244,63,94,0.5)]"
             >
               Logout
             </button>
@@ -75,7 +75,7 @@ const ChatHomePage: React.FC = () => {
         </header>
 
         {isLoading ? (
-          <p className="text-gray-500 text-center mt-10">Loading conversations...</p>
+          <p className="text-slate-400 text-center mt-10">Loading conversations...</p>
         ) : conversations.length > 0 ? (
           <ConversationList conversations={conversations} />
         ) : (

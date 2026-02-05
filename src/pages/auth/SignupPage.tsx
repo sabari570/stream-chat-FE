@@ -56,10 +56,10 @@ const SignupPage: React.FC = () => {
   const strength = passwordStrength(password);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-100 to-slate-200 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 p-4">
       <div className="w-full max-w-md">
         <Card>
-          <h1 className="text-2xl font-semibold mb-2">Create your account</h1>
+          <h1 className="text-2xl font-semibold mb-2 text-slate-100">Create your account</h1>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <TextField
               label="Username"
@@ -111,7 +111,7 @@ const SignupPage: React.FC = () => {
 
             <div className="flex items-center justify-between">
               <Button type="submit" variant="primary" loading={loading}>Create account</Button>
-              <Link to="/auth/login" className="text-sm text-primary">Have an account?</Link>
+              <Link to="/auth/login" className="text-sm text-cyan-400">Have an account?</Link>
             </div>
           </form>
         </Card>

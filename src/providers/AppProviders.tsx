@@ -27,15 +27,16 @@ export const AppProviders: React.FC<{ children: React.ReactNode }> = ({ children
                             toastOptions={{
                                 duration: 3500,
                                 style: {
-                                    background: "#333",
-                                    color: "#fff",
-                                    borderRadius: "10px",
+                                    background: "#0f172a",
+                                    color: "#e2e8f0",
+                                    borderRadius: "12px",
+                                    border: "1px solid #1f2937",
                                 },
                                 success: {
-                                    iconTheme: { primary: "#4ADE80", secondary: "#1F2937" },
+                                    iconTheme: { primary: "#34d399", secondary: "#0f172a" },
                                 },
                                 error: {
-                                    iconTheme: { primary: "#F87171", secondary: "#1F2937" },
+                                    iconTheme: { primary: "#f43f5e", secondary: "#0f172a" },
                                 },
                             }}
                         />

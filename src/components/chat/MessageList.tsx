@@ -310,7 +310,7 @@ const MessageList: React.FC<Props> = ({
     return (
         <div
             ref={messagesContainerRef}
-            className="flex-1 overflow-y-auto p-4 bg-gray-50"
+            className="flex-1 overflow-y-auto p-4 bg-slate-950"
         >
             <div className="flex flex-col gap-3">
                 {/* Top sentinel for infinite scroll */}
@@ -319,7 +319,7 @@ const MessageList: React.FC<Props> = ({
                 {/* Loading indicator for older messages */}
                 {isFetchingNextPage && (
                     <div className="flex justify-center py-2">
-                        <Loader2 className="animate-spin text-gray-400" size={20} />
+                        <Loader2 className="animate-spin text-slate-500" size={20} />
                     </div>
                 )}
 
@@ -331,8 +331,8 @@ const MessageList: React.FC<Props> = ({
                             key={msg.id !== -1 ? msg.id : msg.temp_id}
                             data-id={msg.id}
                             className={`relative max-w-[75%] px-3 py-2 rounded-2xl shadow-sm flex flex-col ${isOwn
-                                ? 'self-end bg-blue-800 text-white rounded-br-none'
-                                : 'self-start bg-white text-gray-800 rounded-bl-none border border-gray-100'
+                                ? 'self-end bg-cyan-600 text-slate-950 rounded-br-none shadow-[0_8px_20px_-12px_rgba(34,211,238,0.5)]'
+                                : 'self-start bg-slate-900 text-slate-100 rounded-bl-none border border-slate-800'
                                 }`}
                         >
                             <MessageCard
@@ -348,7 +348,7 @@ const MessageList: React.FC<Props> = ({
                 {showJumpToBottom && (
                     <button
                         onClick={handleJumpToBottom}
-                        className="fixed bottom-40 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-blue-800 text-white px-4 py-2 rounded-full shadow-lg shadow-blue-300/30 font-medium transition-all hover:bg-blue-700 active:scale-95 z-50"
+                        className="fixed bottom-40 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-slate-900 text-slate-100 px-4 py-2 rounded-full border border-slate-700 shadow-lg shadow-black/40 font-medium transition-all hover:bg-slate-800 active:scale-95 z-50"
                     >
                         <ArrowDown className="w-5 h-5" />
                         Jump to bottom
