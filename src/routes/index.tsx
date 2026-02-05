@@ -4,6 +4,7 @@ import ProtectedRoute from './ProtectedRoute';
 import Spinner from '../components/common/Spinner';
 import { PublicRoute } from './PublicRoute';
 import ChatRoomPage from '../pages/chat/ChatRoomPage';
+import NotFoundPage from '../pages/NotFoundPage';
 
 const Login = lazy(() => import('../pages/auth/LoginPage'));
 const Signup = lazy(() => import('../pages/auth/SignupPage'));
@@ -40,7 +41,7 @@ const AppRoutes: React.FC = () => {
           }
         />
         <Route path="/" element={<Navigate to="/auth/login" replace />} />
-        <Route path="*" element={<div className="p-8 text-slate-300">404 - Not Found</div>} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   );
