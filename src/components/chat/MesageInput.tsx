@@ -1,9 +1,10 @@
 // src/components/chat/MessageInput.tsx
 import React, { memo, useEffect, useState } from "react";
-import { Check, Send, X } from "lucide-react";
+import { Check, Send, X, Mic, Square } from "lucide-react";
 import TextField from "../common/TextField";
 import { useTypingIndicator } from "../../hooks/useTypingIndicator";
 import type { Message } from "../../utils/types";
+import api from "../../interceptors/axiosInterceptor";
 
 interface MessageInputProps {
     conversationId: number;
@@ -27,6 +28,11 @@ const MessageInput: React.FC<MessageInputProps> = ({
     onCancelEdit,
 }) => {
     const [message, setMessage] = useState("");
+    const [isRecording, setIsRecording] = useState(false);
+    const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+    const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
+    const [recordingTime, setRecordingTime] = useState(0);
+    const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
     const { handleTypingStart, handleTypingStop } = useTypingIndicator({
         conversationId,
@@ -34,7 +40,6 @@ const MessageInput: React.FC<MessageInputProps> = ({
         enabled: isConnected && !disabled
     });
 
-    // Prefill & update input when entering edit mode
     useEffect(() => {
         if (editingMessage) {
             setMessage(editingMessage.content);
@@ -46,17 +51,14 @@ const MessageInput: React.FC<MessageInputProps> = ({
         const trimmed = message.trim();
         if (!trimmed) return;
 
-        // Stop typing indicator immediately when sending
         handleTypingStop();
 
-        // If editing => call edit callback instead of sending
         if (editingMessage && onConfirmEdit) {
             onConfirmEdit(editingMessage.id, trimmed);
             setMessage("");
             return;
         }
 
-        // Normal send
         onSendMessage(trimmed);
         setMessage("");
     };
@@ -65,23 +67,121 @@ const MessageInput: React.FC<MessageInputProps> = ({
         const value = e.target.value;
         setMessage(value);
 
-        // Trigger typing indicator only if there's actual content
-        if (value.length > 0) {
-            handleTypingStart();
-        } else {
-            // Stop typing if input is cleared
-            handleTypingStop();
-        }
+        if (value.length > 0) handleTypingStart();
+        else handleTypingStop();
     };
 
-    // Stop typing on unmount (handled by useTypingIndicator)
     useEffect(() => {
-        return () => {
-            handleTypingStop();
-        };
+        return () => handleTypingStop();
     }, [handleTypingStop]);
 
     const isEditingMode = Boolean(editingMessage);
+
+    const startRecording = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+            let mimeType = "audio/webm;codecs=opus";
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = "audio/webm";
+            }
+
+            const recorder = new MediaRecorder(stream, { mimeType });
+            const chunks: BlobPart[] = []; // ✅ DO NOT USE STATE
+
+            recorder.ondataavailable = (event) => {
+                if (event.data && event.data.size > 0) {
+                    chunks.push(event.data);
+                }
+            };
+
+            recorder.onstop = async () => {
+                console.log("Recorder stopped. Chunks:", chunks.length);
+
+                const blob = new Blob(chunks, { type: recorder.mimeType });
+                console.log("Final blob size:", blob.size);
+
+                if (blob.size === 0) {
+                    console.error("Blob is empty — nothing to upload");
+                    return;
+                }
+
+                console.log("Blob MIME type:", blob.type);
+                console.log("Recorder MIME type:", recorder.mimeType);
+
+                // CREATE AUDIO ELEMENT TO GET REAL DURATION
+                const audio = document.createElement("audio");
+                const audioUrl = URL.createObjectURL(blob);
+                audio.src = audioUrl;
+
+                audio.onloadedmetadata = async () => {
+                    const duration = audio.duration;
+
+                    console.log("REAL AUDIO DURATION:", duration, "seconds");
+
+                    // Clean up object URL
+                    URL.revokeObjectURL(audioUrl);
+
+                    const extension = recorder.mimeType.includes("mp4") ? "m4a" : "webm";
+
+                    const formData = new FormData();
+                    formData.append("audio", blob, `voice-${Date.now()}.${extension}`);
+                    formData.append("conversation_id", conversationId.toString());
+                    formData.append("temp_id", `temp-${Date.now()}`);
+                    formData.append("audio_duration", duration.toString());
+
+                    // 👇 Send REAL duration to backend
+                    formData.append("audio_duration", duration.toString());
+
+                    try {
+                        await api.post(
+                            `/chat/conversations/${conversationId}/upload-voice/`,
+                            formData
+                        );
+                        console.log("Audio uploaded successfully");
+                    } catch (err) {
+                        console.error("Upload failed", err);
+                    } finally {
+                        stream.getTracks().forEach(track => track.stop());
+                    }
+                };
+            };
+
+            recorder.start(); // no timeslice needed
+
+            setMediaRecorder(recorder);
+            setIsRecording(true);
+            setRecordingTime(0);
+
+            timerRef.current = setInterval(() => {
+                setRecordingTime(prev => prev + 1);
+            }, 1000);
+
+        } catch (err) {
+            console.error("Microphone access denied:", err);
+        }
+    };
+
+    const stopRecording = () => {
+        if (!mediaRecorder) return;
+
+        if (mediaRecorder.state !== "inactive") {
+            mediaRecorder.stop(); // triggers onstop → upload happens there
+        }
+
+        setIsRecording(false);
+
+        if (timerRef.current) {
+            clearInterval(timerRef.current);
+            timerRef.current = null;
+        }
+    };
+
+    const formatTime = (secs: number) => {
+        const m = Math.floor(secs / 60);
+        const s = (secs % 60).toString().padStart(2, "0");
+        return `${m}:${s}`;
+    };
 
     return (
         <form
@@ -97,40 +197,39 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     onChange={handleInputChange}
                     disabled={disabled || !isConnected}
                     icon={<Send className="text-slate-500 w-4 h-4" />}
-                // you can also add helperText or error props if needed
                 />
             </div>
 
             {isEditingMode ? (
                 <>
-                    {/* Cancel edit */}
-                    <button
-                        type="button"
-                        className="bg-slate-800 text-slate-200 rounded-full p-2 hover:bg-slate-700"
-                        onClick={() => {
-                            onCancelEdit?.();
-                            setMessage("");
-                        }}
-                    >
+                    <button type="button" className="bg-slate-800 text-slate-200 rounded-full p-2 hover:bg-slate-700"
+                        onClick={() => { onCancelEdit?.(); setMessage(""); }}>
                         <X size={20} />
                     </button>
-
-                    {/* Confirm edit */}
-                    <button
-                        type="submit"
-                        disabled={!message.trim()}
-                        className="bg-emerald-500 text-slate-950 rounded-full p-2 hover:bg-emerald-400 disabled:opacity-50"
-                    >
+                    <button type="submit" disabled={!message.trim()}
+                        className="bg-emerald-500 text-slate-950 rounded-full p-2 hover:bg-emerald-400 disabled:opacity-50">
                         <Check size={20} />
                     </button>
                 </>
-            ) : (
-                <button
-                    type="submit"
-                    disabled={!message.trim() || disabled}
-                    className="bg-cyan-500 text-slate-950 rounded-full p-2 hover:bg-cyan-400 disabled:opacity-50"
-                >
+            ) : isRecording ? (
+                <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1 text-red-400 text-sm">
+                        <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                        Recording {formatTime(recordingTime)}
+                    </div>
+                    <button type="button" onClick={stopRecording}
+                        className="bg-red-500 text-white rounded-full p-2 hover:bg-red-600">
+                        <Square size={20} />
+                    </button>
+                </div>
+            ) : message.trim().length > 0 ? (
+                <button type="submit" className="bg-cyan-500 text-slate-950 rounded-full p-2 hover:bg-cyan-400">
                     <Send size={20} />
+                </button>
+            ) : (
+                <button type="button" onClick={startRecording}
+                    className="bg-slate-800 text-white rounded-full p-2 hover:bg-slate-700">
+                    <Mic size={20} />
                 </button>
             )}
         </form>

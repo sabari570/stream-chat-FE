@@ -4,38 +4,42 @@ import { notify } from "../utils/toastUtils";
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 const api = axios.create({
-    baseURL: API_BASE_URL,
-    headers: {
-        "Content-Type": "application/json",
-    },
-    withCredentials: true,
+  baseURL: API_BASE_URL,
+  withCredentials: true,
 });
 
 const EXCLUDED_ENDPOINTS = ["/auth/login", "/auth/register"];
 
 api.interceptors.request.use(
-    (config) => {
-        const token = localStorage.getItem("token");
+  (config) => {
+    const token = localStorage.getItem("token");
 
-        const isExcluded = EXCLUDED_ENDPOINTS.some((url) =>
-            config.url?.includes(url)
-        );
+    const isExcluded = EXCLUDED_ENDPOINTS.some((url) =>
+      config.url?.includes(url)
+    );
 
-        if (!isExcluded && token) {
-            if (!config.headers) {
-                config.headers = {} as AxiosRequestHeaders;
-            }
+    if (!isExcluded && token) {
+      if (!config.headers) {
+        config.headers = {} as AxiosRequestHeaders;
+      }
 
-            if (typeof config.headers.set === "function") {
-                config.headers.set("Authorization", `Bearer ${token}`);
-            } else {
-                (config.headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
-            }
-        }
+      if (typeof config.headers.set === "function") {
+        config.headers.set("Authorization", `Bearer ${token}`);
+      } else {
+        (config.headers as Record<string, string>)["Authorization"] = `Bearer ${token}`;
+      }
+    }
 
-        return config;
-    },
-    (error: AxiosError) => Promise.reject(error)
+    if (config.data instanceof FormData) {
+      delete config.headers?.["Content-Type"];
+    } else {
+      config.headers = config.headers || {};
+      config.headers["Content-Type"] = "application/json";
+    }
+
+    return config;
+  },
+  (error: AxiosError) => Promise.reject(error)
 );
 
 api.interceptors.response.use(
@@ -44,7 +48,7 @@ api.interceptors.response.use(
     let message = "Something went wrong.";
 
     if (error.response) {
-        console.log("Error response: ", error);
+      console.log("Error response: ", error);
       const status = error.response.status;
       const data = error.response.data as any;
 

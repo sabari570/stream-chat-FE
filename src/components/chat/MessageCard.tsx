@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import type { Message } from "../../utils/types";
 import { Pencil, Trash, Check, CheckCheck } from "lucide-react";
 import ConfirmDialog from "./DeleteConfirmModal";
+import AudioPlayer from "./AudioComponent";
 
 interface Props {
     message: Message;
@@ -20,6 +21,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
     });
 
     const isDeleted = message.deleted === true;
+    const isAudio = message.message_type === "AUDIO";
 
     const renderStatusIcon = () => {
         if (!isOwn || isDeleted) return null;
@@ -39,47 +41,37 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
                 onMouseLeave={() => setHover(false)}
                 className="relative"
             >
-                {/* message bubble */}
+                {/* ================= MESSAGE BODY ================= */}
                 {isDeleted ? (
                     <p className="italic text-slate-400 text-sm bg-slate-900/60 py-1 px-3 rounded-md inline-block border border-slate-800">
                         This message was deleted
                     </p>
+                ) : isAudio ? (
+                    <AudioPlayer url={message.file_url || ""} duration={message.audio_duration || 0} isOwn={isOwn} />
                 ) : (
-                    <p className="whitespace-pre-wrap leading-relaxed text-left text-sm">{message.content}</p>
+                    <p className="whitespace-pre-wrap leading-relaxed text-left text-sm">
+                        {message.content}
+                    </p>
                 )}
 
-                {/* Animated hover icons (hidden if deleted) */}
+                {/* Hover icons */}
                 {isOwn && !isDeleted && (
                     <div
-                        className={`absolute -top-5 right-0 flex gap-2 bg-slate-900 py-1 px-2 rounded-md border border-slate-800 shadow transition-all duration-200 ${
-                            hover ? "opacity-100 translate-y-0" : "opacity-0 pointer-events-none -translate-y-1"
-                        }`}
+                        className={`absolute -top-5 right-0 flex gap-2 bg-slate-900 py-1 px-2 rounded-md border border-slate-800 shadow transition-all duration-200 ${hover ? "opacity-100 translate-y-0" : "opacity-0 pointer-events-none -translate-y-1"
+                            }`}
                     >
-                        <Pencil
-                            size={16}
-                            className="cursor-pointer text-cyan-400"
-                            onClick={() => onEdit(message)}
-                        />
-                        <Trash
-                            size={16}
-                            className="cursor-pointer text-rose-400"
-                            onClick={() => setShowDeletePopup(true)}
-                        />
+                        <Pencil size={16} className="cursor-pointer text-cyan-400" onClick={() => onEdit(message)} />
+                        <Trash size={16} className="cursor-pointer text-rose-400" onClick={() => setShowDeletePopup(true)} />
                     </div>
                 )}
 
                 {/* Time + status */}
-                <div
-                    className={`flex items-center justify-end mt-1 space-x-1 text-[10px] ${
-                        isOwn ? "text-slate-950/80" : "text-slate-500"
-                    }`}
-                >
+                <div className={`flex items-center justify-end mt-1 space-x-1 text-[10px] ${isOwn ? "text-slate-950/80" : "text-slate-500"}`}>
                     <span>{formattedTime}</span>
                     {renderStatusIcon()}
                 </div>
             </div>
 
-            {/* POPUP */}
             <ConfirmDialog
                 open={showDeletePopup}
                 title="Delete message?"

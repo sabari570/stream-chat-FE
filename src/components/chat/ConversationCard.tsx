@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import type { Conversation } from "../../utils/types";
 import { useRecoilValue } from "recoil";
 import { presenceAtom } from "../../recoil/atoms/presenceAtom";
+import { userAtom } from "../../recoil/atoms/userAtom";
 
 interface Props {
     conversation: Conversation;
@@ -12,7 +13,12 @@ interface Props {
 const ConversationCard: React.FC<Props> = ({ conversation }) => {
     const navigate = useNavigate();
     const presence = useRecoilValue(presenceAtom);
+    const currentUser = useRecoilValue(userAtom);
     const { other_participant, last_message, last_message_at, unread_count } = conversation;
+    const isLastMessageByCurrentUser =
+        currentUser?.id && conversation.last_message_by
+            ? String(conversation.last_message_by) === String(currentUser.id)
+            : false;
 
     const isOnline = presence[other_participant.id]?.is_online ?? other_participant.is_online;
 
@@ -40,7 +46,7 @@ const ConversationCard: React.FC<Props> = ({ conversation }) => {
                 <div>
                     <h3 className="font-medium text-left text-slate-100">{other_participant.username}</h3>
                     <p className={`text-left text-sm text-slate-500 truncate w-48 ${unread_count > 0 ? 'font-semibold text-slate-100' : 'text-slate-500'}`}>
-                        {last_message || "No messages yet"}
+                        {last_message ? (isLastMessageByCurrentUser ? `You: ${last_message}` : last_message) : "No messages yet"}
                     </p>
                 </div>
             </div>

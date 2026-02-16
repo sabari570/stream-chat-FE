@@ -80,13 +80,14 @@ export interface Message {
   sender: User;
   recipient: User;
   content: string;
-  message_type: "TEXT" | "IMAGE" | "FILE";
+  message_type: "TEXT" | "IMAGE" | "FILE" | "AUDIO";
   created_at: string;
   updated_at: string;
   status: "SENT" | "DELIVERED" | "READ";
   file_url?: string | null;
   file_name?: string | null;
   file_size?: number | null;
+  audio_duration?: number | null;
   reply_to?: Message | null;
   temp_id?: string;
   deleted?: boolean;
