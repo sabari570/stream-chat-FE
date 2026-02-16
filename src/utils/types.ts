@@ -84,6 +84,7 @@ export interface Message {
   created_at: string;
   updated_at: string;
   status: "SENT" | "DELIVERED" | "READ";
+  file_key?: string | null;
   file_url?: string | null;
   file_name?: string | null;
   file_size?: number | null;

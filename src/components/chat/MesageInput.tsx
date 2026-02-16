@@ -1,5 +1,5 @@
 // src/components/chat/MessageInput.tsx
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useEffect, useRef, useState } from "react";
 import { Check, Send, X, Mic, Square } from "lucide-react";
 import TextField from "../common/TextField";
 import { useTypingIndicator } from "../../hooks/useTypingIndicator";
@@ -30,9 +30,9 @@ const MessageInput: React.FC<MessageInputProps> = ({
     const [message, setMessage] = useState("");
     const [isRecording, setIsRecording] = useState(false);
     const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-    const [audioChunks, setAudioChunks] = useState<Blob[]>([]);
     const [recordingTime, setRecordingTime] = useState(0);
     const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+    const startTimeRef = useRef<number>(0);
 
     const { handleTypingStart, handleTypingStop } = useTypingIndicator({
         conversationId,
@@ -79,6 +79,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
 
     const startRecording = async () => {
         try {
+            startTimeRef.current = Date.now();
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
             let mimeType = "audio/webm;codecs=opus";
@@ -115,9 +116,15 @@ const MessageInput: React.FC<MessageInputProps> = ({
                 audio.src = audioUrl;
 
                 audio.onloadedmetadata = async () => {
-                    const duration = audio.duration;
+                    let duration = audio.duration;
 
-                    console.log("REAL AUDIO DURATION:", duration, "seconds");
+                    // Fallback for Firefox (0, NaN, Infinity)
+                    if (!duration || !isFinite(duration)) {
+                        duration = (Date.now() - startTimeRef.current) / 1000;
+                        console.log("Using fallback duration:", duration.toFixed(2), "seconds");
+                    } else {
+                        console.log("Using metadata duration:", duration, "seconds");
+                    }
 
                     // Clean up object URL
                     URL.revokeObjectURL(audioUrl);
