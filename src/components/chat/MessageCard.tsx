@@ -29,7 +29,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
         switch (message.status) {
             case "SENT": return <Check strokeWidth={3} className={`${baseClass} text-primary-foreground/70`} />;
             case "DELIVERED": return <CheckCheck strokeWidth={3} className={`${baseClass} text-primary-foreground/80`} />;
-            case "READ": return <CheckCheck strokeWidth={4} className={`${baseClass} text-emerald-400`} />;
+            case "READ": return <CheckCheck strokeWidth={4} className={`${baseClass} text-blue-400 dark:text-green-700`} />;
             default: return null;
         }
     };
