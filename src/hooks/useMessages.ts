@@ -1,7 +1,7 @@
 import { useSetRecoilState } from "recoil"
 import { messageAtomFamily } from "../recoil/atoms/messagesAtom"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
-import type { Message, MessagesResponse } from "../utils/types";
+import type { Message } from "../utils/types";
 import { messageService } from "../services/messageService";
 import { useEffect } from "react";
 
