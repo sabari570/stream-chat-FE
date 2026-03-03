@@ -54,7 +54,14 @@ const ChatRoomPage: React.FC = () => {
         setEditingMessage(null);
     }, [setEditingMessage]);
 
-    const messages = useMemo(() => data?.pages[0]?.messages ?? [], [data]);
+    const messages = useMemo(() => {
+        if (!data) return [];
+
+        return data.pages
+            .slice()
+            .reverse()
+            .flatMap(page => page.messages);
+    }, [data]);
     const otherParticipant = participant || messages?.[0]?.recipient;
 
     console.log("COMPONENT RENDER: ChatRoomPage");

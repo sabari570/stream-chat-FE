@@ -29,27 +29,22 @@ export const useInfiniteMessages = (conversationId: number) => {
         queryKey: ['messages', conversationId],
 
         /**
-         * Fetch function for each page
-         * pageParam starts at 1 (most recent messages)
+         * pageParam is now the cursor (last message ID)
          */
-        queryFn: ({ pageParam = 1 }) =>
+        queryFn: ({ pageParam }) =>
             messageService.getMessages(conversationId, pageParam, 50),
 
         /**
-         * Determines the next page to fetch when scrolling up
-         * Returns undefined when no more older messages exist
+         * Use next_cursor from backend
          */
         getNextPageParam: (lastPage) => {
             if (lastPage.pagination.has_older) {
-                return lastPage.pagination.current_page + 1;
+                return lastPage.pagination.next_cursor;
             }
             return undefined;
         },
-        enabled: !!conversationId,
 
-        /**
-         * Configuration options
-         */
+        enabled: !!conversationId,
         refetchOnWindowFocus: false,
         refetchOnMount: false,
         refetchOnReconnect: false,
@@ -57,24 +52,19 @@ export const useInfiniteMessages = (conversationId: number) => {
     });
 
     /**
-     * Sync TanStack Query cache with Recoil state
-     * This flattens all pages into a single array
+     * Flatten pages safely
+     * Pages already come in chronological order
+     * We just merge older pages first
      */
     useEffect(() => {
-
         if (query.data) {
-            // Flatten all pages into a single array
-            // Pages are ordered: [newest page, older page, oldest page]
-            // Each page has messages in chronological order (oldest to newest)
-            // So we need to reverse the pages array
             const allMessages: Message[] = [];
 
-            // Iterate pages in reverse (oldest page first)
+            // Oldest page first
             for (let i = query.data.pages.length - 1; i >= 0; i--) {
-                allMessages.push(...(query.data.pages[i] as MessagesResponse).messages);
+                allMessages.push(...query.data.pages[i].messages);
             }
 
-            // Update Recoil state
             setMessages(allMessages);
         }
     }, [query.data, setMessages]);
@@ -82,7 +72,11 @@ export const useInfiniteMessages = (conversationId: number) => {
     return {
         ...query,
         queryClient,
-        messages: query.data?.pages.flatMap(page => (page as MessagesResponse).messages) || [],
+        messages:
+            query.data?.pages
+                .slice()
+                .reverse()
+                .flatMap(page => page.messages) || [],
         hasOlderMessages: query.hasNextPage,
     };
 };

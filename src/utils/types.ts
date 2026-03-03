@@ -95,12 +95,9 @@ export interface Message {
 }
 
 export interface MessagePagination {
-  current_page: number;
   page_size: number;
-  total_pages: number;
-  total_messages: number;
+  next_cursor: number | null;
   has_older: boolean;
-  has_newer: boolean;
 }
 
 export interface MessagesResponse {

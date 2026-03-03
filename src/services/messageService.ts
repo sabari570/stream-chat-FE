@@ -3,15 +3,30 @@ import type { MessagesResponse } from "../utils/types";
 
 export const messageService = {
     /**
-     * Fetch messages for a conversation with pagination
-     * 
+     * Fetch messages using cursor-based pagination
+     *
      * @param conversationId - The conversation ID
-     * @param page - Page number (1 = most recent messages)
-     * @param pageSize - Number of messages per page
-     * @returns Promise with messages and pagination info
+     * @param cursor - Last message ID from previous batch
+     * @param pageSize - Number of messages per request
      */
-    getMessages: async (conversationId: number, page = 1, pageSize = 50): Promise<MessagesResponse> => {
-        const res = await api.get(`/chat/conversations/${conversationId}/messages/?page=${page}&page_size=${pageSize}`);
+    getMessages: async (
+        conversationId: number,
+        cursor?: number,
+        pageSize = 50
+    ): Promise<MessagesResponse> => {
+
+        const params = new URLSearchParams({
+            page_size: pageSize.toString(),
+        });
+
+        if (cursor) {
+            params.append("cursor", cursor.toString());
+        }
+
+        const res = await api.get(
+            `/chat/conversations/${conversationId}/messages/?${params.toString()}`
+        );
+
         return res.data;
     },
 };
