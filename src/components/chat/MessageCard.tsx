@@ -27,8 +27,8 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
         if (!isOwn || isDeleted) return null;
         const baseClass = "w-4 h-4 ml-1";
         switch (message.status) {
-            case "SENT": return <Check strokeWidth={3} className={`${baseClass} text-slate-200`} />;
-            case "DELIVERED": return <CheckCheck strokeWidth={3} className={`${baseClass} text-slate-100`} />;
+            case "SENT": return <Check strokeWidth={3} className={`${baseClass} text-primary-foreground/70`} />;
+            case "DELIVERED": return <CheckCheck strokeWidth={3} className={`${baseClass} text-primary-foreground/80`} />;
             case "READ": return <CheckCheck strokeWidth={4} className={`${baseClass} text-emerald-400`} />;
             default: return null;
         }
@@ -43,7 +43,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
             >
                 {/* ================= MESSAGE BODY ================= */}
                 {isDeleted ? (
-                    <p className="italic text-slate-400 text-sm bg-slate-900/60 py-1 px-3 rounded-md inline-block border border-slate-800">
+                    <p className="inline-block rounded-md border border-border bg-muted px-3 py-1 text-sm italic text-muted-foreground">
                         This message was deleted
                     </p>
                 ) : isAudio ? (
@@ -57,16 +57,16 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
                 {/* Hover icons */}
                 {isOwn && !isDeleted && (
                     <div
-                        className={`absolute -top-5 right-0 flex gap-2 bg-slate-900 py-1 px-2 rounded-md border border-slate-800 shadow transition-all duration-200 ${hover ? "opacity-100 translate-y-0" : "opacity-0 pointer-events-none -translate-y-1"
+                        className={`absolute -top-5 right-0 flex gap-2 rounded-md border border-border bg-card px-2 py-1 shadow transition-all duration-200 ${hover ? "translate-y-0 opacity-100" : "-translate-y-1 pointer-events-none opacity-0"
                             }`}
                     >
-                        {!isAudio && <Pencil size={16} className="cursor-pointer text-slate-400" onClick={() => onEdit(message)} />}
-                        <Trash size={16} className="cursor-pointer text-rose-400" onClick={() => setShowDeletePopup(true)} />
+                        {!isAudio && <Pencil size={16} className="cursor-pointer text-muted-foreground" onClick={() => onEdit(message)} />}
+                        <Trash size={16} className="cursor-pointer text-destructive" onClick={() => setShowDeletePopup(true)} />
                     </div>
                 )}
 
                 {/* Time + status */}
-                <div className={`flex items-center justify-end mt-1 space-x-1 text-[10px] ${isOwn ? "text-slate-950/80" : "text-slate-500"}`}>
+                <div className={`mt-1 flex items-center justify-end space-x-1 text-[10px] ${isOwn ? "text-primary-foreground/75" : "text-muted-foreground"}`}>
                     <span>{formattedTime}</span>
                     {renderStatusIcon()}
                 </div>

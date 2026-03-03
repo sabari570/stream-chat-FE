@@ -82,31 +82,31 @@ const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen, con
         }
 
         return (
-            <div className="flex items-center gap-1.5">
-                <span className="inline-block h-2 w-2 bg-slate-500 rounded-full"></span>
+                <div className="flex items-center gap-1.5">
+                <span className="inline-block h-2 w-2 rounded-full bg-muted-foreground"></span>
                 <span>{getLastSeenText()}</span>
             </div>
         );
     };
 
     return (
-        <div className="flex items-center gap-3 p-4 border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+        <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-card/90 p-4 backdrop-blur">
             {/* Avatar */}
             <div className="relative">
-                <div className="h-10 w-10 rounded-full bg-slate-800 flex items-center justify-center font-medium text-slate-200">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted font-medium text-foreground">
                     {username.charAt(0).toUpperCase()}
                 </div>
                 {currentlyOnline && (
-                    <span className="absolute bottom-0 right-0 h-3 w-3 bg-emerald-400 border-2 border-slate-900 rounded-full"></span>
+                    <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-card bg-emerald-400"></span>
                 )}
             </div>
 
             {/* User Info */}
             <div className="flex flex-col min-w-0 flex-1">
-                <h3 className="text-left font-semibold text-slate-100 truncate">
+                <h3 className="truncate text-left font-semibold text-card-foreground">
                     {username}
                 </h3>
-                <div className="flex items-center text-sm text-slate-400">
+                <div className="flex items-center text-sm text-muted-foreground">
                     {getStatusDisplay()}
                 </div>
             </div>

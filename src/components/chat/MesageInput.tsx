@@ -198,7 +198,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
     return (
         <form
             onSubmit={handleSend}
-            className="flex items-center gap-2 p-3 border-t border-slate-800 bg-slate-900/70"
+            className="flex items-center gap-2 border-t border-border bg-card/80 p-3"
         >
             <div className="flex-1">
                 <TextField
@@ -208,39 +208,39 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     value={message}
                     onChange={handleInputChange}
                     disabled={disabled || !isConnected || isRecording}
-                    icon={<Send className="text-slate-500 w-4 h-4" />}
+                    icon={<Send className="h-4 w-4 text-muted-foreground" />}
                 />
             </div>
 
             {isEditingMode ? (
                 <>
-                    <button type="button" className="bg-slate-800 text-slate-200 rounded-full p-2 hover:bg-slate-700"
+                    <button type="button" className="rounded-full bg-secondary p-2 text-secondary-foreground hover:opacity-90"
                         onClick={() => { onCancelEdit?.(); setMessage(""); }}>
                         <X size={20} />
                     </button>
                     <button type="submit" disabled={!message.trim()}
-                        className="bg-emerald-500 text-slate-950 rounded-full p-2 hover:bg-emerald-400 disabled:opacity-50">
+                        className="rounded-full bg-emerald-500 p-2 text-white hover:bg-emerald-600 disabled:opacity-50">
                         <Check size={20} />
                     </button>
                 </>
             ) : isRecording ? (
                 <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-1 text-red-400 text-sm">
+                    <div className="flex items-center gap-1 text-sm text-destructive">
                         <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
                         Recording {formatTime(recordingTime)}
                     </div>
                     <button type="button" onClick={stopRecording}
-                        className="bg-red-500 text-white rounded-full p-2 hover:bg-red-600">
+                        className="rounded-full bg-destructive p-2 text-destructive-foreground hover:opacity-90">
                         <Square size={20} />
                     </button>
                 </div>
             ) : message.trim().length > 0 ? (
-                <button type="submit" className="bg-cyan-500 text-slate-950 rounded-full p-2 hover:bg-cyan-400">
+                <button type="submit" className="rounded-full bg-primary p-2 text-primary-foreground hover:opacity-90">
                     <Send size={20} />
                 </button>
             ) : (
                 <button type="button" onClick={startRecording}
-                    className="bg-slate-800 text-white rounded-full p-2 hover:bg-slate-700">
+                    className="rounded-full bg-secondary p-2 text-secondary-foreground hover:opacity-90">
                     <Mic size={20} />
                 </button>
             )}

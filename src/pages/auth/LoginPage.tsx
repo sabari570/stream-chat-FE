@@ -58,12 +58,12 @@ const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <Card className="p-8 shadow-lg rounded-2xl">
           <div className="mb-6 text-center">
-            <h1 className="text-3xl font-bold text-slate-100">Welcome Back</h1>
-            <p className="text-sm text-slate-400 mt-2">
+            <h1 className="text-3xl font-bold text-foreground">Welcome Back</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
               Sign in to continue to your dashboard
             </p>
           </div>
@@ -94,11 +94,11 @@ const LoginPage: React.FC = () => {
 
             {/* Remember Me + Forgot Password */}
             <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2 text-slate-400">
+              <label className="flex items-center gap-2 text-muted-foreground">
                 <input
                   {...register('remember')}
                   type="checkbox"
-                  className="h-4 w-4 rounded border-slate-700 bg-slate-900 text-cyan-500 focus:ring-cyan-500"
+                  className="h-4 w-4 rounded border-border bg-background text-primary focus:ring-primary"
                 />
                 Remember me
               </label>
@@ -118,17 +118,17 @@ const LoginPage: React.FC = () => {
 
             {/* Divider */}
             <div className="flex items-center justify-center mt-4">
-              <div className="w-full h-px bg-slate-800"></div>
-              <span className="px-2 text-sm text-slate-500">or</span>
-              <div className="w-full h-px bg-slate-800"></div>
+              <div className="h-px w-full bg-border"></div>
+              <span className="px-2 text-sm text-muted-foreground">or</span>
+              <div className="h-px w-full bg-border"></div>
             </div>
 
             {/* Signup link */}
-            <p className="text-center text-sm text-slate-400 mt-4">
+            <p className="mt-4 text-center text-sm text-muted-foreground">
               Don’t have an account?{' '}
               <Link
                 to="/auth/signup"
-                className="text-cyan-400 font-medium hover:underline"
+                className="font-medium text-primary hover:underline"
               >
                 Create one
               </Link>

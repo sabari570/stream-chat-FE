@@ -11,6 +11,7 @@ import { presenceAtom } from '../../recoil/atoms/presenceAtom';
 import { conversationsAtom } from '../../recoil/atoms/conversationsAtom';
 import { useConversationUpdates } from '../../hooks/useSocketEvents/useConversationUpdates';
 import { usePushNotifications } from '../../hooks/usePushNotifications';
+import ThemeToggle from '../../components/common/ThemeToggle';
 
 const ChatHomePage: React.FC = () => {
   const user = useRecoilValue(userAtom);
@@ -47,27 +48,29 @@ const ChatHomePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen p-8 bg-slate-950">
+    <div className="min-h-screen px-4 py-6 sm:p-8">
       <div className="max-w-5xl mx-auto">
-        <header className="flex items-center justify-between mb-6">
+        <header className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-left text-2xl font-semibold text-slate-100">Chats</h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <h1 className="text-left text-2xl font-semibold text-foreground">Chats</h1>
+            <p className="mt-1 text-sm text-muted-foreground">
               Welcome {user?.username || "Guest"} 👋
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
             <button
               onClick={() => setIsModalOpen(true)}
-              className="px-4 py-2 bg-cyan-500 text-slate-950 rounded-xl text-sm hover:bg-cyan-400 transition shadow-[0_8px_20px_-12px_rgba(34,211,238,0.6)]"
+              className="rounded-xl cursor-pointer bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Start New Chat
             </button>
 
+            <ThemeToggle />
+
             <button
               onClick={handleLogout}
-              className="px-4 py-2 bg-rose-500 text-white rounded-xl text-sm hover:bg-rose-400 transition shadow-[0_8px_20px_-12px_rgba(244,63,94,0.5)]"
+              className="rounded-xl cursor-pointer bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               Logout
             </button>
@@ -75,7 +78,7 @@ const ChatHomePage: React.FC = () => {
         </header>
 
         {isLoading ? (
-          <p className="text-slate-400 text-center mt-10">Loading conversations...</p>
+          <p className="mt-10 text-center text-muted-foreground">Loading conversations...</p>
         ) : conversations.length > 0 ? (
           <ConversationList conversations={conversations} />
         ) : (

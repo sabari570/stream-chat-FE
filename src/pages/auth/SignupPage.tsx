@@ -1,9 +1,8 @@
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import { useRecoilState, useSetRecoilState } from 'recoil';
+import { useSetRecoilState } from 'recoil';
 import { useNavigate, Link } from 'react-router-dom';
 import { userAtom } from '../../recoil/atoms/userAtom';
-import { authAtom } from '../../recoil/atoms/authAtom';
 import Card from '../../components/common/Card';
 import TextField from '../../components/common/TextField';
 import ErrorMessage from '../../components/common/ErrorMessage';
@@ -27,7 +26,6 @@ const SignupPage: React.FC = () => {
   const password = watch('password', '');
   const navigate = useNavigate();
   const setUser = useSetRecoilState(userAtom);
-  const [auth, setAuth] = useRecoilState(authAtom);
   const [success, setSuccess] = React.useState<string | null>(null);
   const [loading, setIsLoading] = React.useState<boolean>(false);
   const [serverMessage, setServerMessage] = React.useState<string | null>(null);
@@ -56,10 +54,10 @@ const SignupPage: React.FC = () => {
   const strength = passwordStrength(password);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-linear-to-br from-slate-950 via-slate-900 to-slate-950 p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <Card>
-          <h1 className="text-2xl font-semibold mb-2 text-slate-100">Create your account</h1>
+          <h1 className="mb-2 text-2xl font-semibold text-foreground">Create your account</h1>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <TextField
               label="Username"
@@ -111,7 +109,7 @@ const SignupPage: React.FC = () => {
 
             <div className="flex items-center justify-between">
               <Button type="submit" variant="primary" loading={loading}>Create account</Button>
-              <Link to="/auth/login" className="text-sm text-cyan-400">Have an account?</Link>
+              <Link to="/auth/login" className="text-sm text-primary hover:underline">Have an account?</Link>
             </div>
           </form>
         </Card>

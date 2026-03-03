@@ -1,10 +1,7 @@
-import { useSetRecoilState } from "recoil";
 import { useSocketContext } from "../providers/SocketProvider"
-import { messageAtomFamily } from "../recoil/atoms/messagesAtom";
 
-export const useMessageActions = (conversationId: number) => {
+export const useMessageActions = (_conversationId: number) => {
     const { chatSocket } = useSocketContext();
-    const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
 
     const editMessage = (msgId: number, newText: string) => {
         console.log("Sending the edited message: ", msgId, newText);

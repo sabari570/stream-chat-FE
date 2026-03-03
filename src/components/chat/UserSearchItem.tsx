@@ -29,9 +29,9 @@ const UserSearchItem: React.FC<Props> = ({ user }) => {
     return (
         <div
             onClick={handleClick}
-            className="p-3 border-b border-slate-800 hover:bg-slate-800/60 cursor-pointer transition"
+            className="cursor-pointer border-b border-border p-3 transition hover:bg-muted/80"
         >
-            <p className="text-slate-100 font-medium">{user.username}</p>
+            <p className="font-medium text-card-foreground">{user.username}</p>
         </div>
     );
 };

@@ -13,16 +13,16 @@ const StartConversationModal: React.FC<Props> = ({ onClose }) => {
   const users = data?.users ?? [];
 
   return (
-    <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50">
-      <div className="bg-slate-900 w-full max-w-md rounded-2xl p-6 border border-slate-800 shadow-[0_20px_60px_-30px_rgba(0,0,0,0.8)]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-[0_20px_60px_-30px_rgba(2,12,27,0.7)]">
         {/* --- Header --- */}
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-semibold text-slate-100">
+          <h2 className="text-lg font-semibold text-card-foreground">
             Start a Conversation
           </h2>
           <button
             onClick={onClose}
-            className="text-slate-500 hover:text-slate-300 transition"
+            className="text-muted-foreground transition hover:text-foreground"
             aria-label="Close"
           >
             ✕
@@ -42,17 +42,17 @@ const StartConversationModal: React.FC<Props> = ({ onClose }) => {
         {/* --- Search Results --- */}
         <div className="mt-4 max-h-64 overflow-y-auto">
           {isLoading || isFetching ? (
-            <p className="text-sm text-slate-400 text-center mt-6">
+            <p className="mt-6 text-center text-sm text-muted-foreground">
               Searching...
             </p>
           ) : users.length > 0 ? (
             users.map((user) => <UserSearchItem key={user.id} user={user} />)
           ) : searchTerm.length >= 2 ? (
-            <p className="text-sm text-slate-500 text-center mt-6">
+            <p className="mt-6 text-center text-sm text-muted-foreground">
               No users found
             </p>
           ) : (
-            <p className="text-sm text-slate-500 text-center mt-6">
+            <p className="mt-6 text-center text-sm text-muted-foreground">
               Start typing to search
             </p>
           )}

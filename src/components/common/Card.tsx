@@ -2,7 +2,7 @@ import React from 'react';
 export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className }) => {
   return (
     <div
-      className={`bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.7)] ${className || ''}`}
+      className={`rounded-2xl border border-border bg-card/95 p-6 text-card-foreground shadow-[0_16px_50px_-32px_rgba(2,12,27,0.45)] backdrop-blur ${className || ''}`}
     >
       {children}
     </div>

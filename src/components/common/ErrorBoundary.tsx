@@ -17,8 +17,8 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
       return (
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <h2 className="text-xl font-semibold text-slate-100">Something went wrong</h2>
-            <p className="text-sm text-slate-400 mt-2">Try refreshing the page or contact support.</p>
+            <h2 className="text-xl font-semibold text-foreground">Something went wrong</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Try refreshing the page or contact support.</p>
           </div>
         </div>
       );

@@ -71,18 +71,22 @@ const AudioPlayer = ({
     const progress = totalDuration ? (currentTime / totalDuration) * 100 : 0;
 
     return (
-        <div className={`flex items-center gap-3 w-64 ${isOwn ? "text-slate-950" : "text-slate-200"}`}>
+        <div className={`flex w-64 items-center gap-3 ${isOwn ? "text-primary-foreground" : "text-foreground"}`}>
             <button
                 onClick={togglePlay}
-                className="w-9 h-9 flex items-center justify-center rounded-full bg-black/20 hover:bg-black/30 transition"
+                className={`flex h-9 w-9 items-center justify-center rounded-full transition ${
+                    isOwn
+                        ? "bg-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/30"
+                        : "bg-black/20 hover:bg-black/30 dark:bg-white/10 dark:hover:bg-white/20"
+                }`}
             >
                 {isPlaying ? <Pause size={18} /> : <Play size={18} />}
             </button>
 
             <div className="flex flex-col flex-1">
-                <div className="h-1.5 bg-white/20 rounded-full overflow-hidden">
+                <div className={`h-1.5 overflow-hidden rounded-full ${isOwn ? "bg-primary-foreground/25" : "bg-black/20 dark:bg-white/20"}`}>
                     <div
-                        className="h-full bg-cyan-400 transition-all"
+                        className={`h-full transition-all ${isOwn ? "bg-primary-foreground" : "bg-primary"}`}
                         style={{ width: `${progress}%` }}
                     />
                 </div>
