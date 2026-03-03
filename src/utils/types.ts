@@ -117,3 +117,12 @@ export interface TypingUser{
   username: string;
   timestamp: string;
 }
+
+// ########################
+//   USER RECORDING TYPES
+// ########################
+export interface RecordingUser {
+    user_id: number;
+    username: string;
+    timestamp: string;
+}

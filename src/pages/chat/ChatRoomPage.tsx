@@ -25,7 +25,7 @@ const ChatRoomPage: React.FC = () => {
         fetchNextPage,
         queryClient,
     } = useInfiniteMessages(conversationId);
-    const { sendMessage, sendTypingEvent, isConnected } = useChatSocket(conversationId);
+    const { sendMessage, sendTypingEvent, sendRecordingEvent, isConnected } = useChatSocket(conversationId);
     const editingMessage = useRecoilValue(editingMessageAtom);
     const setEditingMessage = useSetRecoilState(editingMessageAtom);
     const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
@@ -85,6 +85,7 @@ const ChatRoomPage: React.FC = () => {
                         conversationId={conversationId}
                         onSendMessage={handleSendMessage}
                         sendTypingEvent={sendTypingEvent}
+                        sendRecordingEvent={sendRecordingEvent}
                         isConnected={isConnected}
                         editingMessage={editingMessage}
                         onConfirmEdit={handleConfirmEdit}

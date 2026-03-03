@@ -5,11 +5,13 @@ import TextField from "../common/TextField";
 import { useTypingIndicator } from "../../hooks/useTypingIndicator";
 import type { Message } from "../../utils/types";
 import api from "../../interceptors/axiosInterceptor";
+import { audioManager } from "../../utils/audioManager";
 
 interface MessageInputProps {
     conversationId: number;
     onSendMessage: (message: string) => void;
     sendTypingEvent: (isTyping: boolean) => void;
+    sendRecordingEvent: (isRecording: boolean) => void;
     disabled?: boolean;
     isConnected?: boolean;
     editingMessage?: Message | null;
@@ -21,6 +23,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
     conversationId,
     onSendMessage,
     sendTypingEvent,
+    sendRecordingEvent,
     disabled,
     isConnected = true,
     editingMessage = null,
@@ -97,6 +100,8 @@ const MessageInput: React.FC<MessageInputProps> = ({
             };
 
             recorder.onstop = async () => {
+                audioManager.stopRecording();
+                sendRecordingEvent(false);
                 console.log("Recorder stopped. Chunks:", chunks.length);
 
                 const blob = new Blob(chunks, { type: recorder.mimeType });
@@ -137,9 +142,6 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     formData.append("temp_id", `temp-${Date.now()}`);
                     formData.append("audio_duration", duration.toString());
 
-                    // 👇 Send REAL duration to backend
-                    formData.append("audio_duration", duration.toString());
-
                     try {
                         await api.post(
                             `/chat/conversations/${conversationId}/upload-voice/`,
@@ -153,9 +155,11 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     }
                 };
             };
+            // Stop any playing audio BEFORE recording
+            audioManager.startRecording();
 
-            recorder.start(); // no timeslice needed
-
+            recorder.start();
+            sendRecordingEvent(true); 
             setMediaRecorder(recorder);
             setIsRecording(true);
             setRecordingTime(0);
@@ -172,6 +176,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
     const stopRecording = () => {
         if (!mediaRecorder) return;
 
+        sendRecordingEvent(false);
         if (mediaRecorder.state !== "inactive") {
             mediaRecorder.stop(); // triggers onstop → upload happens there
         }
@@ -202,7 +207,7 @@ const MessageInput: React.FC<MessageInputProps> = ({
                     placeholder="Type a message..."
                     value={message}
                     onChange={handleInputChange}
-                    disabled={disabled || !isConnected}
+                    disabled={disabled || !isConnected || isRecording}
                     icon={<Send className="text-slate-500 w-4 h-4" />}
                 />
             </div>

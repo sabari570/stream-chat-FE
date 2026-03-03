@@ -5,6 +5,7 @@ import { messageAtomFamily } from "../../recoil/atoms/messagesAtom";
 import { useMutation } from "@tanstack/react-query";
 import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
 import { useChatCacheUpdater } from "../useChatCacheUpdater";
+import { recordingUsersAtomFamily } from "../../recoil/atoms/recordingUsersAtom";
 
 export const useChatSocket = (conversationId: number) => {
     const { chatSocket, connectChatSocket, disconnectChatSocket } = useSocketContext();
@@ -12,6 +13,8 @@ export const useChatSocket = (conversationId: number) => {
     const [isConnected, setIsConnected] = useState(false);
     const setMessages = useSetRecoilState(messageAtomFamily(conversationId));
     const setTypingUsers = useSetRecoilState(typingUsersAtomFamily(conversationId));
+    const setRecordingUsers = useSetRecoilState(recordingUsersAtomFamily(conversationId));
+    const resetRecordingUsers = useResetRecoilState(recordingUsersAtomFamily(conversationId));
 
     // Initializing cache updater
     const messageCacheUpdater = useChatCacheUpdater(conversationId);
@@ -41,7 +44,6 @@ export const useChatSocket = (conversationId: number) => {
                 type: "inactive_conversation",
                 conversation_id: conversationId,
             }));
-            resetTypingUsers();
             disconnectChatSocket();
         };
     }, [conversationId]);
@@ -78,6 +80,39 @@ export const useChatSocket = (conversationId: number) => {
         })
     }
 
+    // Handle recording event updates
+    const handleRecordingEvent = (payload: {
+        user_id: number;
+        username: string;
+        is_recording: boolean;
+        timestamp: string;
+    }) => {
+        setRecordingUsers((prev) => {
+            if (payload.is_recording) {
+                const exists = prev.some(u => u.user_id === payload.user_id);
+
+                if (exists) {
+                    return prev.map(u =>
+                        u.user_id === payload.user_id
+                            ? { ...u, timestamp: payload.timestamp }
+                            : u
+                    );
+                }
+
+                return [
+                    ...prev,
+                    {
+                        user_id: payload.user_id,
+                        username: payload.username,
+                        timestamp: payload.timestamp,
+                    },
+                ];
+            } else {
+                return prev.filter(u => u.user_id !== payload.user_id);
+            }
+        });
+    };
+
     // --- Event listeners ---
     // Handles incoming messages and connection status
     useEffect(() => {
@@ -101,6 +136,7 @@ export const useChatSocket = (conversationId: number) => {
                 conversation_id: conversationId,
             }));
             resetTypingUsers();
+            resetRecordingUsers();
             setIsConnected(false);
         };
 
@@ -110,6 +146,11 @@ export const useChatSocket = (conversationId: number) => {
                 const { type, data: payload } = data;
 
                 switch (type) {
+                    case "presence_update":
+                        console.log("Presence update:", payload);
+                        setTypingUsers(payload.typing_users || []);
+                        setRecordingUsers(payload.recording_users || []);
+                        break;
                     case "message":
                         setMessages((prev) => {
                             if (prev.some((m) => m.id === payload.id)) return prev;
@@ -153,6 +194,10 @@ export const useChatSocket = (conversationId: number) => {
 
                     case "typing":
                         handleTypingEvent(payload);
+                        break;
+
+                    case "recording_indicator":
+                        handleRecordingEvent(payload);
                         break;
 
                     case "bulk_delivered":
@@ -214,7 +259,7 @@ export const useChatSocket = (conversationId: number) => {
             chatSocket.removeEventListener('close', handleClose);
             chatSocket.removeEventListener('message', handleMessage);
         };
-    }, [chatSocket, setMessages, setTypingUsers]);
+    }, [chatSocket, setMessages, setTypingUsers, setRecordingUsers]);
 
     const sendMessage = (content: string) => {
         const temp_id = `temp-${Date.now()}`;
@@ -244,9 +289,27 @@ export const useChatSocket = (conversationId: number) => {
         }
     }
 
+    const sendRecordingEvent = (isRecording: boolean) => {
+        if (!socketRef.current || socketRef.current.readyState !== WebSocket.OPEN) {
+            console.warn("WebSocket not connected, cannot send recording event");
+            return;
+        }
+
+        const payload = {
+            type: isRecording ? "recording_start" : "recording_stop",
+        };
+
+        try {
+            socketRef.current.send(JSON.stringify(payload));
+        } catch (error) {
+            console.error("Failed to send recording event:", error);
+        }
+    }
+
     return {
         sendMessage,
         sendTypingEvent,
+        sendRecordingEvent,
         isConnected,
     };
 };

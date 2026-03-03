@@ -5,6 +5,7 @@ import { useRecoilValue } from "recoil";
 import { presenceAtom } from "../../recoil/atoms/presenceAtom";
 import { typingUsersAtomFamily } from "../../recoil/atoms/typingAtom";
 import { TypingDots } from "../common/TypingDots";
+import { recordingUsersAtomFamily } from "../../recoil/atoms/recordingUsersAtom";
 
 interface Props {
     userId: number;
@@ -17,11 +18,17 @@ interface Props {
 const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen, conversationId }) => {
     const presence = useRecoilValue(presenceAtom);
     const typingUsers = useRecoilValue(typingUsersAtomFamily(conversationId));
+    const recordingUsers = useRecoilValue(recordingUsersAtomFamily(conversationId));
     const livePresence = presence[userId];
 
     // Check if this specific user is typing
     const isUserTyping = useMemo(() => typingUsers.some((user) => user.user_id === userId),
         [typingUsers, userId]);
+
+    const isUserRecording = useMemo(
+        () => recordingUsers.some((user) => user.user_id === userId),
+        [recordingUsers, userId]
+    );
 
     const currentlyOnline = livePresence?.is_online ?? isOnline;
     const currentLastSeen = livePresence?.timestamp ?? lastSeen;
@@ -42,20 +49,36 @@ const ChatHeader: React.FC<Props> = ({ userId, username, isOnline, lastSeen, con
     };
 
     const getStatusDisplay = () => {
-        // Priority: Typing > Online > Last Seen
+        // Priority: Recording > Typing > Online > Last Seen
+
+        if (isUserRecording) {
+            return (
+                <div className="flex items-center gap-2 animate-fade-in">
+                    <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    <span className="text-red-400 font-medium animate-pulse">
+                        recording audio…
+                    </span>
+                </div>
+            );
+        }
+
         if (isUserTyping) {
             return (
                 <div className="flex items-center gap-1.5 animate-fade-in">
-                    <span className="text-cyan-400 font-medium">typing</span>
+                    <span className="text-cyan-400 font-medium">
+                        typing
+                    </span>
                     <TypingDots />
                 </div>
             );
         }
 
         if (currentlyOnline) {
-            return <div className="flex items-center gap-1 text-sm text-emerald-400">
-                <span>Online</span>
-            </div>;
+            return (
+                <div className="flex items-center gap-1 text-sm text-emerald-400">
+                    <span>Online</span>
+                </div>
+            );
         }
 
         return (

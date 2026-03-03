@@ -1,7 +1,16 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { audioManager } from "../../utils/audioManager";
 
-const AudioPlayer = ({ url, duration, isOwn }: { url: string; duration?: number; isOwn: boolean }) => {
+const AudioPlayer = ({
+    url,
+    duration,
+    isOwn
+}: {
+    url: string;
+    duration?: number;
+    isOwn: boolean;
+}) => {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
     const [currentTime, setCurrentTime] = useState(0);
@@ -10,15 +19,25 @@ const AudioPlayer = ({ url, duration, isOwn }: { url: string; duration?: number;
         const audio = audioRef.current;
         if (!audio) return;
 
+        audioManager.register(audio);
+
         const updateTime = () => setCurrentTime(audio.currentTime);
         const onEnded = () => setIsPlaying(false);
+        const onPause = () => setIsPlaying(false);
+        const onPlay = () => setIsPlaying(true);
 
         audio.addEventListener("timeupdate", updateTime);
         audio.addEventListener("ended", onEnded);
+        audio.addEventListener("pause", onPause);
+        audio.addEventListener("play", onPlay);
 
         return () => {
             audio.removeEventListener("timeupdate", updateTime);
             audio.removeEventListener("ended", onEnded);
+            audio.removeEventListener("pause", onPause);
+            audio.removeEventListener("play", onPlay);
+
+            audioManager.unregister(audio);
         };
     }, []);
 
@@ -26,12 +45,20 @@ const AudioPlayer = ({ url, duration, isOwn }: { url: string; duration?: number;
         const audio = audioRef.current;
         if (!audio) return;
 
-        if (isPlaying) {
-            audio.pause();
-        } else {
-            audio.play();
+        // Block play while recording
+        if (!audioManager.canPlay()) return;
+
+        try {
+            if (isPlaying) {
+                audio.pause();
+            } else {
+                audioManager.pauseAll(audio);
+                console.log("Playing audio:", url);
+                audio.play();
+            }
+        } catch (err) {
+            console.error("Audio play failed:", err);
         }
-        setIsPlaying(!isPlaying);
     };
 
     const format = (time: number) => {
@@ -65,7 +92,9 @@ const AudioPlayer = ({ url, duration, isOwn }: { url: string; duration?: number;
                 </div>
             </div>
 
-            <audio ref={audioRef} src={url} preload="metadata" />
+            <audio ref={audioRef} preload="metadata">
+                <source src={url} type="audio/webm" />
+            </audio>
         </div>
     );
 };

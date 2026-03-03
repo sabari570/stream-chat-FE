@@ -60,7 +60,7 @@ const MessageCard: React.FC<Props> = ({ message, isOwn, onEdit, onDelete }) => {
                         className={`absolute -top-5 right-0 flex gap-2 bg-slate-900 py-1 px-2 rounded-md border border-slate-800 shadow transition-all duration-200 ${hover ? "opacity-100 translate-y-0" : "opacity-0 pointer-events-none -translate-y-1"
                             }`}
                     >
-                        <Pencil size={16} className="cursor-pointer text-cyan-400" onClick={() => onEdit(message)} />
+                        {!isAudio && <Pencil size={16} className="cursor-pointer text-slate-400" onClick={() => onEdit(message)} />}
                         <Trash size={16} className="cursor-pointer text-rose-400" onClick={() => setShowDeletePopup(true)} />
                     </div>
                 )}
